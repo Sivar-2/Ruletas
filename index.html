@@ -239,7 +239,7 @@
             position: relative;
             z-index: 10;
             width: 100%;
-            max-width: 1080px;
+            max-width: 1280px;
             min-height: 100vh;
             margin: 0 auto;
             padding: 24px 18px 26px;
@@ -267,18 +267,56 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: center;
-            gap: 16px 26px;
+            gap: 14px 24px;
             filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.42));
         }
         .fpc-logo-wrap {
             width: 260px;
             max-width: 82vw;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .fpc-logo-wrap svg {
             width: 100%;
             height: auto;
             display: block;
+        }
+        .fpc-logo-wrap img.custom-main-logo {
+            max-height: 96px;
+            max-width: min(300px, 80vw);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 8px;
+        }
+        .extra-logos-row {
+            display: none;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 14px 20px;
+        }
+        .extra-logos-row.visible {
+            display: flex;
+        }
+        .extra-logos-row::before {
+            content: '';
+            width: 2px;
+            height: 52px;
+            border-radius: 2px;
+            background: linear-gradient(180deg, transparent, rgba(253, 224, 71, 0.65), transparent);
+        }
+        .extra-logos-row img.extra-brand-logo {
+            max-height: 84px;
+            max-width: min(230px, 65vw);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 8px;
         }
 
         .title-row {
@@ -418,12 +456,14 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 2px 0;
+            padding: 6px 0;
         }
         .wheel-box {
+            --wheel-size: 500px;
+            --wheel-scale: 1.06;
             position: relative;
-            width: min(86vw, 470px);
-            height: min(86vw, 470px);
+            width: min(92vw, var(--wheel-size));
+            height: min(92vw, var(--wheel-size));
             display: flex;
             align-items: center;
             justify-content: center;
@@ -435,10 +475,10 @@
         }
         #wheelPointer {
             position: absolute;
-            top: -14px;
+            top: calc(-14px * clamp(0.85, var(--wheel-scale), 1.35));
             left: 50%;
-            width: 50px;
-            height: 60px;
+            width: calc(50px * clamp(0.85, var(--wheel-scale), 1.45));
+            height: calc(60px * clamp(0.85, var(--wheel-scale), 1.45));
             transform: translateX(-50%) rotate(0deg);
             transform-origin: 50% 18%;
             transition: transform 0.055s cubic-bezier(0.22, 1, 0.36, 1);
@@ -455,13 +495,13 @@
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 20;
-            width: 92px;
-            height: 92px;
+            width: calc(92px * clamp(0.84, var(--wheel-scale), 1.42));
+            height: calc(92px * clamp(0.84, var(--wheel-scale), 1.42));
             border-radius: 50%;
             border: 5px solid #ffffff;
             background: radial-gradient(circle at 30% 25%, #fef08a 0%, #f59e0b 48%, #b91c1c 100%);
             color: #ffffff;
-            font-size: 15px;
+            font-size: calc(15px * clamp(0.86, var(--wheel-scale), 1.32));
             font-weight: 900;
             letter-spacing: 0.05em;
             text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
@@ -998,8 +1038,55 @@
         .img-card img {
             width: 100%;
             height: 84px;
-            object-fit: cover;
+            object-fit: contain;
+            background: rgba(255, 255, 255, 0.06);
             border-radius: 8px;
+            padding: 4px;
+        }
+        .quick-media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .media-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            background: rgba(250, 204, 21, 0.14);
+            color: #fef08a;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.18s ease, transform 0.15s ease;
+        }
+        .media-upload-btn:hover {
+            background: rgba(250, 204, 21, 0.26);
+            transform: translateY(-1px);
+        }
+        .media-status-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .media-reset-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .media-reset-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
         }
         .img-card-actions {
             display: flex;
@@ -1050,6 +1137,7 @@
 
         @media (max-width: 640px) {
             .center-spin-btn { width: 76px; height: 76px; font-size: 13px; }
+            .extra-logos-row::before { display: none; }
         }
     </style>
 </head>
@@ -1095,8 +1183,9 @@
          ====================================================================== -->
     <div id="appShell" class="app-shell hidden">
         <header class="app-header">
-            <div class="brand-row">
+            <div class="brand-row" id="headerBrandRow">
                 <div class="fpc-logo-wrap" id="headerLogoSlot"></div>
+                <div class="extra-logos-row" id="extraLogosSlot"></div>
             </div>
 
             <div class="title-row">
@@ -1157,6 +1246,8 @@
 
     <!-- Controles discretos en esquina inferior derecha -->
     <div id="cornerTools" class="corner-tools hidden">
+        <button id="wheelSmallerBtn" class="corner-btn" type="button" title="Reducir tamaño de la ruleta" aria-label="Reducir tamaño de la ruleta">➖</button>
+        <button id="wheelBiggerBtn" class="corner-btn" type="button" title="Agrandar tamaño de la ruleta" aria-label="Agrandar tamaño de la ruleta">➕</button>
         <button id="openExternalBtn" class="corner-btn" type="button" title="Abrir Panel de Control en Ventana Externa (Doble Pantalla)" aria-label="Abrir ventana externa de control">↗️</button>
         <button id="openSettingsBtn" class="corner-btn" type="button" title="Configuración" aria-label="Abrir configuración">⚙️</button>
     </div>
@@ -1208,6 +1299,19 @@
                             <span style="font-size:20px;">🖥️</span>
                             <span>Pantalla Completa</span>
                         </button>
+                    </div>
+
+                    <div class="cfg-box">
+                        <div class="cfg-row">
+                            <span class="cfg-label">🎡 Tamaño de la ruleta</span>
+                            <span id="wheelSizeLabel" class="cfg-val">500 px</span>
+                        </div>
+                        <div class="cfg-desc">Agranda o ajusta el diámetro de la ruleta según tu pantalla o proyector.</div>
+                        <div class="range-row">
+                            <button id="wheelSizeMinus" class="step-btn" type="button">-</button>
+                            <input id="wheelSizeSlider" type="range" min="360" max="860" step="10" value="500">
+                            <button id="wheelSizePlus" class="step-btn" type="button">+</button>
+                        </div>
                     </div>
 
                     <div class="cfg-box">
@@ -1306,8 +1410,28 @@
                 <!-- TAB 5: IMÁGENES (EXCLUSIVO MANAGER2) -->
                 <div id="tab-images" class="tab-panel">
                     <div class="cfg-box">
-                        <div class="cfg-label">🖼️ Subir imágenes (Exclusivo manager2)</div>
-                        <div class="cfg-desc">Se comprimen automáticamente para guardarse en tu perfil. Puedes usarlas como imagen del premio, galería en pantalla o fondo.</div>
+                        <div class="cfg-label">🏷️ Logos y 🌄 Fondo de Pantalla</div>
+                        <div class="cfg-desc">El logo principal por defecto es el de <strong>FPC</strong>. Puedes cambiarlo por otra imagen, agregar logos adicionales al lado de FPC o cambiar el fondo de pantalla.</div>
+                        <div class="quick-media-grid">
+                            <label class="media-upload-btn">
+                                🏷️ Cambiar Logo Principal
+                                <input id="quickMainLogoInput" type="file" accept="image/*" style="display:none;">
+                            </label>
+                            <label class="media-upload-btn">
+                                ➕ Agregar Otro Logo
+                                <input id="quickExtraLogoInput" type="file" accept="image/*" multiple style="display:none;">
+                            </label>
+                            <label class="media-upload-btn">
+                                🌄 Cambiar Fondo
+                                <input id="quickBgInput" type="file" accept="image/*" style="display:none;">
+                            </label>
+                        </div>
+                        <div id="mediaResetBar" class="media-status-row"></div>
+                    </div>
+
+                    <div class="cfg-box">
+                        <div class="cfg-label">🖼️ Subir más imágenes a tu galería</div>
+                        <div class="cfg-desc">Sube cualquier imagen y asígnala como Logo Principal, Logo Adicional, Fondo de pantalla o Imagen del Premio.</div>
                         <input id="imageUploadInput" type="file" accept="image/*" multiple style="margin-top:10px; color:#fde047; font-size:12.5px; width:100%;">
                     </div>
 
@@ -1409,6 +1533,7 @@
                 participants: INITIAL_PARTICIPANTS.map((name, i) => ({ id: i + 1, name, active: true })),
                 winners: [],
                 fpcValues: [...DEFAULT_VALUES],
+                wheelSizePx: 500,
                 spinDurationSec: 8,
                 bannerIntervalSec: 4,
                 soundEnabled: true,
@@ -1417,7 +1542,9 @@
                 images: [],
                 prizeImageId: null,
                 showStageGallery: false,
-                customBgImageId: null
+                customBgImageId: null,
+                customLogoImageId: null,
+                extraLogoImageIds: []
             };
         }
 
@@ -1441,6 +1568,7 @@
                     participants: state.participants,
                     winners: state.winners,
                     fpcValues: state.fpcValues,
+                    wheelSizePx: state.wheelSizePx,
                     spinDurationSec: state.spinDurationSec,
                     bannerIntervalSec: state.bannerIntervalSec,
                     soundEnabled: state.soundEnabled,
@@ -1449,7 +1577,9 @@
                     images: state.images,
                     prizeImageId: state.prizeImageId,
                     showStageGallery: state.showStageGallery,
-                    customBgImageId: state.customBgImageId
+                    customBgImageId: state.customBgImageId,
+                    customLogoImageId: state.customLogoImageId,
+                    extraLogoImageIds: state.extraLogoImageIds
                 };
                 localStorage.setItem(getProfileStorageKey(currentUser), JSON.stringify(payload));
             } catch (e) {
@@ -1467,6 +1597,8 @@
                     Object.assign(def, parsed);
                 }
             } catch (e) {}
+            def.wheelSizePx = Math.max(360, Math.min(860, parseInt(def.wheelSizePx, 10) || 500));
+            if (!Array.isArray(def.extraLogoImageIds)) def.extraLogoImageIds = [];
             state = {
                 ...def,
                 isSpinning: false,
@@ -1501,7 +1633,7 @@
             initValuesInputs();
             startBannerRotation();
             rebuildDisplaySegments();
-            resizeWheelCanvas();
+            applyWheelSize();
             renderSettingsUI();
             showToast(`¡Bienvenido, ${username}! 🎄`);
         }
@@ -1517,6 +1649,10 @@
             document.getElementById('appShell').classList.add('hidden');
             document.getElementById('cornerTools').classList.add('hidden');
             document.getElementById('customBgLayer').classList.remove('active');
+            document.getElementById('headerLogoSlot').innerHTML = FPC_LOGO_SVG;
+            const extraSlot = document.getElementById('extraLogosSlot');
+            extraSlot.classList.remove('visible');
+            extraSlot.innerHTML = '';
             document.getElementById('loginUser').value = '';
             document.getElementById('loginPass').value = '';
             document.getElementById('loginError').classList.remove('visible');
@@ -1689,26 +1825,43 @@
         });
 
         /* ==========================================================================
-           6. GESTIÓN DE IMÁGENES (EXCLUSIVO MANAGER2)
+           6. GESTIÓN DE IMÁGENES, LOGOS Y FONDO (EXCLUSIVO MANAGER2)
            ========================================================================== */
-        function compressImageFile(file, maxWidth = 900, quality = 0.78) {
+        function compressImageFile(file, maxWidth = 1150, quality = 0.82) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = ev => {
                     const img = new Image();
                     img.onload = () => {
-                        let w = img.width;
-                        let h = img.height;
+                        let w = img.width || 600;
+                        let h = img.height || 400;
                         if (w > maxWidth) {
                             h = Math.round((h * maxWidth) / w);
                             w = maxWidth;
+                        }
+                        if (h > maxWidth) {
+                            w = Math.round((w * maxWidth) / h);
+                            h = maxWidth;
                         }
                         const c = document.createElement('canvas');
                         c.width = w;
                         c.height = h;
                         const ctx = c.getContext('2d');
+                        ctx.clearRect(0, 0, w, h);
                         ctx.drawImage(img, 0, 0, w, h);
-                        resolve(c.toDataURL('image/jpeg', quality));
+
+                        // Preservar transparencia en PNG / WebP / GIF / SVG para que los logos luzcan limpios
+                        const hasAlpha = /^image\/(png|webp|gif|svg\+xml)$/i.test(file.type || '') || /\.(png|webp|gif|svg)$/i.test(file.name || '');
+                        if (hasAlpha) {
+                            const webpUrl = c.toDataURL('image/webp', 0.86);
+                            if (webpUrl && webpUrl.startsWith('data:image/webp')) {
+                                resolve(webpUrl);
+                            } else {
+                                resolve(c.toDataURL('image/png'));
+                            }
+                        } else {
+                            resolve(c.toDataURL('image/jpeg', quality));
+                        }
                     };
                     img.onerror = reject;
                     img.src = ev.target.result;
@@ -1718,36 +1871,96 @@
             });
         }
 
-        async function handleImageFilesUpload(fileList) {
+        async function handleImageFilesUpload(fileList, autoRole = null) {
             if (currentUser !== 'manager2') return;
             const files = Array.from(fileList || []);
             if (!files.length) return;
+            const addedIds = [];
             for (const f of files) {
                 try {
-                    const dataUrl = await compressImageFile(f);
+                    const maxDim = autoRole === 'bg' ? 1400 : 1050;
+                    const dataUrl = await compressImageFile(f, maxDim);
+                    const id = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
                     state.images.push({
-                        id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        id,
                         name: f.name,
                         dataUrl
                     });
+                    addedIds.push(id);
                 } catch (e) {}
+            }
+            if (addedIds.length > 0) {
+                const lastId = addedIds[addedIds.length - 1];
+                if (autoRole === 'logoMain') {
+                    state.customLogoImageId = lastId;
+                    state.extraLogoImageIds = (state.extraLogoImageIds || []).filter(x => x !== lastId);
+                } else if (autoRole === 'logoExtra') {
+                    if (!Array.isArray(state.extraLogoImageIds)) state.extraLogoImageIds = [];
+                    addedIds.forEach(id => {
+                        if (!state.extraLogoImageIds.includes(id)) state.extraLogoImageIds.push(id);
+                    });
+                } else if (autoRole === 'bg') {
+                    state.customBgImageId = lastId;
+                } else if (autoRole === 'prize') {
+                    state.prizeImageId = lastId;
+                }
             }
             applyVisualMedia();
             renderSettingsUI();
             saveUserProfile();
-            showToast(`🖼️ ${files.length} imagen(es) agregada(s).`);
+            if (autoRole === 'logoMain') {
+                showToast("🏷️ Logo principal actualizado.");
+            } else if (autoRole === 'logoExtra') {
+                showToast(`➕ ${addedIds.length} logo(s) adicional(es) agregado(s).`);
+            } else if (autoRole === 'bg') {
+                showToast("🌄 Fondo de pantalla actualizado.");
+            } else {
+                showToast(`🖼️ ${addedIds.length} imagen(es) agregada(s).`);
+            }
         }
 
         function applyVisualMedia() {
             const bgLayer = document.getElementById('customBgLayer');
             const galleryBar = document.getElementById('stageGalleryBar');
+            const headerLogoSlot = document.getElementById('headerLogoSlot');
+            const extraLogosSlot = document.getElementById('extraLogosSlot');
 
             if (currentUser !== 'manager2') {
+                headerLogoSlot.innerHTML = FPC_LOGO_SVG;
+                extraLogosSlot.classList.remove('visible');
+                extraLogosSlot.innerHTML = '';
                 bgLayer.classList.remove('active');
                 bgLayer.style.backgroundImage = '';
                 galleryBar.classList.remove('visible');
                 galleryBar.innerHTML = '';
                 return;
+            }
+
+            // Logo principal (por defecto FPC, o imagen personalizada si se seleccionó)
+            const mainLogoObj = state.images.find(i => i.id === state.customLogoImageId);
+            if (mainLogoObj) {
+                headerLogoSlot.innerHTML = `<img class="custom-main-logo" src="${mainLogoObj.dataUrl}" alt="${escapeHtml(mainLogoObj.name)}">`;
+            } else {
+                headerLogoSlot.innerHTML = FPC_LOGO_SVG;
+            }
+
+            // Logos adicionales junto al logo principal (ej. FPC + otro logo)
+            const extraLogos = (state.extraLogoImageIds || [])
+                .map(id => state.images.find(i => i.id === id))
+                .filter(Boolean);
+            if (extraLogos.length > 0) {
+                extraLogosSlot.innerHTML = '';
+                extraLogos.forEach(img => {
+                    const el = document.createElement('img');
+                    el.className = 'extra-brand-logo';
+                    el.src = img.dataUrl;
+                    el.alt = img.name;
+                    extraLogosSlot.appendChild(el);
+                });
+                extraLogosSlot.classList.add('visible');
+            } else {
+                extraLogosSlot.classList.remove('visible');
+                extraLogosSlot.innerHTML = '';
             }
 
             // Fondo personalizado
@@ -1780,6 +1993,18 @@
 
         document.getElementById('imageUploadInput').addEventListener('change', e => {
             handleImageFilesUpload(e.target.files);
+            e.target.value = '';
+        });
+        document.getElementById('quickMainLogoInput').addEventListener('change', e => {
+            handleImageFilesUpload(e.target.files, 'logoMain');
+            e.target.value = '';
+        });
+        document.getElementById('quickExtraLogoInput').addEventListener('change', e => {
+            handleImageFilesUpload(e.target.files, 'logoExtra');
+            e.target.value = '';
+        });
+        document.getElementById('quickBgInput').addEventListener('change', e => {
+            handleImageFilesUpload(e.target.files, 'bg');
             e.target.value = '';
         });
 
@@ -2179,6 +2404,24 @@
             }
         }
 
+        function applyWheelSize() {
+            const px = Math.max(360, Math.min(860, parseInt(state.wheelSizePx, 10) || 500));
+            state.wheelSizePx = px;
+            const wheelBox = wheelCanvas.parentElement;
+            if (wheelBox) {
+                wheelBox.style.setProperty('--wheel-size', px + 'px');
+                wheelBox.style.setProperty('--wheel-scale', (px / 470).toFixed(3));
+            }
+            resizeWheelCanvas();
+        }
+
+        function setWheelSize(val) {
+            state.wheelSizePx = Math.max(360, Math.min(860, parseInt(val, 10) || 500));
+            applyWheelSize();
+            renderSettingsUI();
+            saveUserProfile();
+        }
+
         function setSpinDur(val) {
             state.spinDurationSec = Math.max(3, Math.min(30, parseInt(val, 10) || 8));
             renderSettingsUI();
@@ -2258,14 +2501,41 @@
 
         function setImageRole(id, role) {
             if (currentUser !== 'manager2') return;
-            if (role === 'prize') {
+            if (!Array.isArray(state.extraLogoImageIds)) state.extraLogoImageIds = [];
+
+            if (role === 'logoMain') {
+                if (state.customLogoImageId === id) {
+                    state.customLogoImageId = null;
+                } else {
+                    state.customLogoImageId = id;
+                    state.extraLogoImageIds = state.extraLogoImageIds.filter(x => x !== id);
+                }
+            } else if (role === 'logoExtra') {
+                if (state.extraLogoImageIds.includes(id)) {
+                    state.extraLogoImageIds = state.extraLogoImageIds.filter(x => x !== id);
+                } else {
+                    if (state.customLogoImageId === id) state.customLogoImageId = null;
+                    state.extraLogoImageIds.push(id);
+                }
+            } else if (role === 'prize') {
                 state.prizeImageId = (state.prizeImageId === id) ? null : id;
             } else if (role === 'bg') {
                 state.customBgImageId = (state.customBgImageId === id) ? null : id;
+            } else if (role === 'resetLogoMain') {
+                state.customLogoImageId = null;
+                showToast("↩️ Logo principal de FPC restaurado.");
+            } else if (role === 'clearExtraLogos') {
+                state.extraLogoImageIds = [];
+                showToast("✖️ Logos adicionales quitados.");
+            } else if (role === 'resetBg') {
+                state.customBgImageId = null;
+                showToast("↩️ Fondo navideño original restaurado.");
             } else if (role === 'delete') {
                 state.images = state.images.filter(i => i.id !== id);
                 if (state.prizeImageId === id) state.prizeImageId = null;
                 if (state.customBgImageId === id) state.customBgImageId = null;
+                if (state.customLogoImageId === id) state.customLogoImageId = null;
+                state.extraLogoImageIds = state.extraLogoImageIds.filter(x => x !== id);
             }
             applyVisualMedia();
             renderSettingsUI();
@@ -2274,6 +2544,11 @@
 
         document.getElementById('soundToggleBtn').addEventListener('click', toggleSound);
         document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+        document.getElementById('wheelSizeSlider').addEventListener('input', e => setWheelSize(e.target.value));
+        document.getElementById('wheelSizeMinus').addEventListener('click', () => setWheelSize(state.wheelSizePx - 25));
+        document.getElementById('wheelSizePlus').addEventListener('click', () => setWheelSize(state.wheelSizePx + 25));
+        document.getElementById('wheelSmallerBtn').addEventListener('click', () => setWheelSize(state.wheelSizePx - 35));
+        document.getElementById('wheelBiggerBtn').addEventListener('click', () => setWheelSize(state.wheelSizePx + 35));
         document.getElementById('spinDurSlider').addEventListener('input', e => setSpinDur(e.target.value));
         document.getElementById('spinDurMinus').addEventListener('click', () => setSpinDur(state.spinDurationSec - 1));
         document.getElementById('spinDurPlus').addEventListener('click', () => setSpinDur(state.spinDurationSec + 1));
@@ -2310,6 +2585,9 @@
         function renderSettingsUI() {
             document.getElementById('soundEmoji').textContent = state.soundEnabled ? '🔊' : '🔇';
             document.getElementById('soundLabel').textContent = state.soundEnabled ? 'Sonido: Activado' : 'Sonido: Silenciado';
+            const wheelPct = Math.round(((state.wheelSizePx || 500) / 470) * 100);
+            document.getElementById('wheelSizeSlider').value = state.wheelSizePx || 500;
+            document.getElementById('wheelSizeLabel').textContent = `${wheelPct}% (${state.wheelSizePx || 500} px)`;
             document.getElementById('spinDurSlider').value = state.spinDurationSec;
             document.getElementById('spinDurLabel').textContent = `${state.spinDurationSec} seg`;
             document.getElementById('msgDurSlider').value = state.bannerIntervalSec;
@@ -2374,11 +2652,41 @@
 
             // Galería de imágenes (manager2)
             const imgGrid = document.getElementById('imagesGalleryGrid');
+            const resetBar = document.getElementById('mediaResetBar');
             if (currentUser === 'manager2') {
+                if (resetBar) {
+                    resetBar.innerHTML = '';
+                    if (state.customLogoImageId) {
+                        const bResetLogo = document.createElement('button');
+                        bResetLogo.type = 'button';
+                        bResetLogo.className = 'media-reset-btn';
+                        bResetLogo.textContent = '↩️ Restaurar Logo FPC principal';
+                        bResetLogo.onclick = () => setImageRole(null, 'resetLogoMain');
+                        resetBar.appendChild(bResetLogo);
+                    }
+                    if (Array.isArray(state.extraLogoImageIds) && state.extraLogoImageIds.length > 0) {
+                        const bClearExtras = document.createElement('button');
+                        bClearExtras.type = 'button';
+                        bClearExtras.className = 'media-reset-btn';
+                        bClearExtras.textContent = `✖️ Quitar logos adicionales (${state.extraLogoImageIds.length})`;
+                        bClearExtras.onclick = () => setImageRole(null, 'clearExtraLogos');
+                        resetBar.appendChild(bClearExtras);
+                    }
+                    if (state.customBgImageId) {
+                        const bResetBg = document.createElement('button');
+                        bResetBg.type = 'button';
+                        bResetBg.className = 'media-reset-btn';
+                        bResetBg.textContent = '↩️ Restaurar fondo navideño';
+                        bResetBg.onclick = () => setImageRole(null, 'resetBg');
+                        resetBar.appendChild(bResetBg);
+                    }
+                }
+
                 if (!state.images.length) {
                     imgGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:rgba(255,255,255,0.45);font-size:12px;padding:14px;">Aún no has subido imágenes.</div>`;
                 } else {
                     imgGrid.innerHTML = '';
+                    const extraIds = Array.isArray(state.extraLogoImageIds) ? state.extraLogoImageIds : [];
                     state.images.forEach(img => {
                         const card = document.createElement('div');
                         card.className = 'img-card';
@@ -2386,23 +2694,36 @@
                         const acts = document.createElement('div');
                         acts.className = 'img-card-actions';
 
-                        const bPrize = document.createElement('button');
-                        bPrize.className = 'img-tag-btn' + (state.prizeImageId === img.id ? ' active' : '');
-                        bPrize.textContent = state.prizeImageId === img.id ? '✓ Imagen de Premio' : '🎁 Usar como Premio';
-                        bPrize.onclick = () => setImageRole(img.id, 'prize');
+                        const bLogoMain = document.createElement('button');
+                        bLogoMain.className = 'img-tag-btn' + (state.customLogoImageId === img.id ? ' active' : '');
+                        bLogoMain.textContent = state.customLogoImageId === img.id ? '✓ Logo Principal' : '🏷️ Logo Principal';
+                        bLogoMain.onclick = () => setImageRole(img.id, 'logoMain');
+
+                        const isExtra = extraIds.includes(img.id);
+                        const bLogoExtra = document.createElement('button');
+                        bLogoExtra.className = 'img-tag-btn' + (isExtra ? ' active' : '');
+                        bLogoExtra.textContent = isExtra ? '✓ Logo Adicional' : '➕ Agregar junto a FPC';
+                        bLogoExtra.onclick = () => setImageRole(img.id, 'logoExtra');
 
                         const bBg = document.createElement('button');
                         bBg.className = 'img-tag-btn' + (state.customBgImageId === img.id ? ' active' : '');
                         bBg.textContent = state.customBgImageId === img.id ? '✓ Fondo Activo' : '🌄 Usar como Fondo';
                         bBg.onclick = () => setImageRole(img.id, 'bg');
 
+                        const bPrize = document.createElement('button');
+                        bPrize.className = 'img-tag-btn' + (state.prizeImageId === img.id ? ' active' : '');
+                        bPrize.textContent = state.prizeImageId === img.id ? '✓ Imagen de Premio' : '🎁 Usar como Premio';
+                        bPrize.onclick = () => setImageRole(img.id, 'prize');
+
                         const bDel = document.createElement('button');
                         bDel.className = 'img-tag-btn del';
                         bDel.textContent = '🗑️ Eliminar';
                         bDel.onclick = () => setImageRole(img.id, 'delete');
 
-                        acts.appendChild(bPrize);
+                        acts.appendChild(bLogoMain);
+                        acts.appendChild(bLogoExtra);
                         acts.appendChild(bBg);
+                        acts.appendChild(bPrize);
                         acts.appendChild(bDel);
                         card.appendChild(acts);
                         imgGrid.appendChild(card);
@@ -2420,6 +2741,7 @@
             continueAfterWinner,
             toggleSound,
             toggleFullscreen,
+            setWheelSize,
             setSpinDur,
             setMsgDur,
             setAutoExclude,
@@ -2524,6 +2846,11 @@
         </label>
     </div>
 
+    <div class="card">
+        <div class="row"><span style="font-size:12.5px;font-weight:800;">🎡 Tamaño de Ruleta</span><strong id="extWheelSizeLbl" style="color:#fde047;">500px</strong></div>
+        <input id="extWheelSizeRange" type="range" min="360" max="860" step="10" oninput="api.setWheelSize(this.value)">
+    </div>
+
     <div class="card grid2">
         <div>
             <div class="row"><span style="font-size:12px;font-weight:700;">⏱️ Giro</span><strong id="extSpinLbl" style="color:#fde047;">8s</strong></div>
@@ -2577,6 +2904,8 @@
 
         document.getElementById('extSoundBtn').textContent = s.soundEnabled ? '🔊 Sonido: ON' : '🔇 Sonido: OFF';
         document.getElementById('extAutoExcl').checked = s.autoExclude;
+        document.getElementById('extWheelSizeRange').value = s.wheelSizePx || 500;
+        document.getElementById('extWheelSizeLbl').textContent = Math.round(((s.wheelSizePx || 500) / 470) * 100) + '% (' + (s.wheelSizePx || 500) + 'px)';
         document.getElementById('extSpinRange').value = s.spinDurationSec;
         document.getElementById('extSpinLbl').textContent = s.spinDurationSec + 's';
         document.getElementById('extMsgRange').value = s.bannerIntervalSec;
@@ -2598,24 +2927,34 @@
             document.getElementById('extGalToggle').checked = s.showStageGallery;
             const grid = document.getElementById('extImgGrid');
             grid.innerHTML = '';
+            const extraIds = Array.isArray(s.extraLogoImageIds) ? s.extraLogoImageIds : [];
             s.images.forEach(img => {
                 const c = document.createElement('div');
                 c.className = 'img-card';
-                c.innerHTML = '<img src="' + img.dataUrl + '">';
-                const b1 = document.createElement('button');
-                b1.className = 'tag-btn' + (s.prizeImageId === img.id ? ' active' : '');
-                b1.textContent = s.prizeImageId === img.id ? '✓ Premio' : '🎁 Premio';
-                b1.onclick = () => api.setImageRole(img.id, 'prize');
+                c.innerHTML = '<img src="' + img.dataUrl + '" style="object-fit:contain;background:rgba(255,255,255,0.06);">';
+                const bLogo = document.createElement('button');
+                bLogo.className = 'tag-btn' + (s.customLogoImageId === img.id ? ' active' : '');
+                bLogo.textContent = s.customLogoImageId === img.id ? '✓ Logo Princ.' : '🏷️ Logo Princ.';
+                bLogo.onclick = () => api.setImageRole(img.id, 'logoMain');
+                const isExt = extraIds.includes(img.id);
+                const bExtra = document.createElement('button');
+                bExtra.className = 'tag-btn' + (isExt ? ' active' : '');
+                bExtra.textContent = isExt ? '✓ Logo Extra' : '➕ Logo Extra';
+                bExtra.onclick = () => api.setImageRole(img.id, 'logoExtra');
                 const b2 = document.createElement('button');
                 b2.className = 'tag-btn' + (s.customBgImageId === img.id ? ' active' : '');
                 b2.textContent = s.customBgImageId === img.id ? '✓ Fondo' : '🌄 Fondo';
                 b2.onclick = () => api.setImageRole(img.id, 'bg');
+                const b1 = document.createElement('button');
+                b1.className = 'tag-btn' + (s.prizeImageId === img.id ? ' active' : '');
+                b1.textContent = s.prizeImageId === img.id ? '✓ Premio' : '🎁 Premio';
+                b1.onclick = () => api.setImageRole(img.id, 'prize');
                 const b3 = document.createElement('button');
                 b3.className = 'tag-btn';
                 b3.style.background = 'rgba(239,68,68,0.3)';
                 b3.textContent = '🗑️';
                 b3.onclick = () => api.setImageRole(img.id, 'delete');
-                c.appendChild(b1); c.appendChild(b2); c.appendChild(b3);
+                c.appendChild(bLogo); c.appendChild(bExtra); c.appendChild(b2); c.appendChild(b1); c.appendChild(b3);
                 grid.appendChild(c);
             });
         } else {
@@ -2671,31 +3010,82 @@
         const snowCtx = snowCanvas.getContext('2d');
         let flakes = [];
 
+        function createSnowFlake(randomY = true) {
+            const isCrystal = Math.random() < 0.16;
+            const r = isCrystal ? (3.8 + Math.random() * 3.2) : (1.3 + Math.random() * 3.4);
+            return {
+                x: Math.random() * snowCanvas.width,
+                y: randomY ? Math.random() * snowCanvas.height : (-12 - Math.random() * 40),
+                r,
+                vy: (isCrystal ? 0.55 : 0.45) + Math.random() * 1.15,
+                vx: -0.28 + Math.random() * 0.56,
+                swayAmp: 0.28 + Math.random() * 0.65,
+                swaySpeed: 0.01 + Math.random() * 0.022,
+                phase: Math.random() * Math.PI * 2,
+                a: (isCrystal ? 0.45 : 0.3) + Math.random() * 0.52,
+                crystal: isCrystal,
+                rot: Math.random() * Math.PI * 2,
+                vRot: -0.012 + Math.random() * 0.024
+            };
+        }
+
         function initSnow() {
             snowCanvas.width = window.innerWidth;
             snowCanvas.height = window.innerHeight;
-            flakes = Array.from({ length: 65 }, () => ({
-                x: Math.random() * snowCanvas.width,
-                y: Math.random() * snowCanvas.height,
-                r: 1.2 + Math.random() * 2.8,
-                vy: 0.35 + Math.random() * 0.9,
-                vx: -0.25 + Math.random() * 0.5,
-                a: 0.25 + Math.random() * 0.55
-            }));
+            const targetCount = Math.min(180, Math.max(115, Math.floor((snowCanvas.width * snowCanvas.height) / 11000)));
+            flakes = Array.from({ length: targetCount }, () => createSnowFlake(true));
+        }
+
+        function drawCrystalFlake(x, y, r, rot, alpha) {
+            snowCtx.save();
+            snowCtx.translate(x, y);
+            snowCtx.rotate(rot);
+            snowCtx.strokeStyle = `rgba(255,255,255,${alpha})`;
+            snowCtx.lineWidth = Math.max(1, r * 0.22);
+            snowCtx.lineCap = 'round';
+            for (let i = 0; i < 3; i++) {
+                snowCtx.beginPath();
+                snowCtx.moveTo(-r, 0);
+                snowCtx.lineTo(r, 0);
+                // Pequeñas ramitas laterales del copo
+                const br = r * 0.52;
+                const bl = r * 0.32;
+                snowCtx.moveTo(br, 0);
+                snowCtx.lineTo(br + bl * 0.6, -bl);
+                snowCtx.moveTo(br, 0);
+                snowCtx.lineTo(br + bl * 0.6, bl);
+                snowCtx.moveTo(-br, 0);
+                snowCtx.lineTo(-br - bl * 0.6, -bl);
+                snowCtx.moveTo(-br, 0);
+                snowCtx.lineTo(-br - bl * 0.6, bl);
+                snowCtx.stroke();
+                snowCtx.rotate(Math.PI / 3);
+            }
+            snowCtx.restore();
         }
 
         function animateSnow() {
             snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
             flakes.forEach(f => {
+                f.phase += f.swaySpeed;
                 f.y += f.vy;
-                f.x += f.vx;
-                if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
-                if (f.x > snowCanvas.width) f.x = 0;
-                if (f.x < 0) f.x = snowCanvas.width;
-                snowCtx.beginPath();
-                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                snowCtx.fillStyle = `rgba(255,255,255,${f.a})`;
-                snowCtx.fill();
+                f.x += f.vx + Math.sin(f.phase) * f.swayAmp;
+                if (f.y > snowCanvas.height + 12) {
+                    f.y = -10;
+                    f.x = Math.random() * snowCanvas.width;
+                }
+                if (f.x > snowCanvas.width + 10) f.x = -8;
+                if (f.x < -10) f.x = snowCanvas.width + 8;
+
+                if (f.crystal) {
+                    f.rot += f.vRot;
+                    drawCrystalFlake(f.x, f.y, f.r, f.rot, f.a);
+                } else {
+                    snowCtx.beginPath();
+                    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    snowCtx.fillStyle = `rgba(255,255,255,${f.a})`;
+                    snowCtx.fill();
+                }
             });
             requestAnimationFrame(animateSnow);
         }
@@ -2771,8 +3161,7 @@
         window.addEventListener('resize', () => {
             if (currentUser) resizeWheelCanvas();
             initLights();
-            snowCanvas.width = window.innerWidth;
-            snowCanvas.height = window.innerHeight;
+            initSnow();
         });
 
         window.onload = function () {
