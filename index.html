@@ -277,11 +277,75 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: opacity 0.2s ease, transform 0.2s ease;
         }
         .fpc-logo-wrap svg {
             width: 100%;
+            max-height: 112px;
             height: auto;
             display: block;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.48));
+        }
+        .brand-switcher-box {
+            background: linear-gradient(145deg, rgba(250, 204, 21, 0.09), rgba(15, 23, 42, 0.5));
+            border: 1px solid rgba(250, 204, 21, 0.34);
+            border-radius: 14px;
+            padding: 13px;
+        }
+        .brand-nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .brand-step-btn {
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            background: rgba(250, 204, 21, 0.14);
+            color: #fef08a;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease;
+        }
+        .brand-step-btn:hover { background: rgba(250, 204, 21, 0.28); transform: translateY(-1px); }
+        .brand-pills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .brand-pill-btn {
+            padding: 7px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .brand-pill-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+        .brand-pill-btn.active {
+            background: linear-gradient(90deg, #fde047, #f59e0b);
+            color: #450a0a;
+            border-color: #fde047;
+            font-weight: 900;
+        }
+        .brand-pill-count {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.25);
+        }
+        .brand-pill-btn.active .brand-pill-count {
+            background: rgba(69, 10, 10, 0.18);
         }
         .fpc-logo-wrap img.custom-main-logo {
             max-height: 96px;
@@ -482,6 +546,7 @@
             transform: translateX(-50%) rotate(0deg);
             transform-origin: 50% 18%;
             transition: transform 0.055s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
             filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
             z-index: 25;
             pointer-events: none;
@@ -1290,6 +1355,20 @@
             <div class="settings-body">
                 <!-- TAB 1: AJUSTES -->
                 <div id="tab-config" class="tab-panel active">
+                    <!-- Selector de Marcas (Exclusivo manager2) -->
+                    <div id="brandSwitcherBox" class="brand-switcher-box" style="display:none;">
+                        <div class="cfg-row">
+                            <span class="cfg-label">🏢 Marca Activa (Cambiar marca por marca)</span>
+                            <span id="activeBrandNameBadge" class="cfg-val" style="font-size:12.5px;">FPC</span>
+                        </div>
+                        <div class="cfg-desc">Cambia el logo y la lista de participantes de cada empresa. Cada marca conserva sus excluidos y ganadores por separado.</div>
+                        <div class="brand-nav-row">
+                            <button id="prevBrandBtn" class="brand-step-btn" type="button">◀ Marca Anterior</button>
+                            <button id="nextBrandBtn" class="brand-step-btn" type="button">Siguiente Marca ▶</button>
+                        </div>
+                        <div id="brandPillsContainer" class="brand-pills-grid"></div>
+                    </div>
+
                     <div class="quick-grid">
                         <button id="soundToggleBtn" class="quick-btn" type="button">
                             <span id="soundEmoji" style="font-size:20px;">🔊</span>
@@ -1522,13 +1601,199 @@
         ];
 
         /* ==========================================================================
+           1B. CATÁLOGO DE MARCAS PARA MANAGER2 (LOGOS SIN FONDO, ESTRUCTURA ORIGINAL)
+           ========================================================================== */
+        const BRAND_ORDER = ["fpc", "complementos", "ventanas", "vitro", "rollo", "klima"];
+
+        const BRANDS = {
+            fpc: {
+                name: "FPC",
+                shortName: "FPC",
+                logoWidth: "260px",
+                logoSvg: FPC_LOGO_SVG,
+                participants: INITIAL_PARTICIPANTS
+            },
+            complementos: {
+                name: "Complementos Arquitectónicos",
+                shortName: "Complementos",
+                logoWidth: "275px",
+                logoSvg: `
+                    <svg viewBox="0 0 420 218" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Complementos Arquitectónicos">
+                        <!-- Monograma CA (estructura original sin fondo) -->
+                        <g transform="translate(88, 12)">
+                            <path d="M22 10 H148 L128 38 H46 V98 H114 L94 126 H22 Z" fill="#DC2626"/>
+                            <polygon points="154,10 198,10 132,126 98,126" fill="#CBD5E1"/>
+                            <polygon points="204,10 204,132 174,132 174,56" fill="#CBD5E1"/>
+                            <polygon points="104,100 162,100 148,126 90,126" fill="#CBD5E1"/>
+                            <polygon points="78,132 118,132 106,154 66,154" fill="#CBD5E1"/>
+                        </g>
+                        <text x="210" y="178" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="29" letter-spacing="4" fill="#EF4444">COMPLEMENTOS</text>
+                        <text x="210" y="205" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="3.5" fill="#E2E8F0">ARQUITECTÓNICOS</text>
+                    </svg>`,
+                participants: [
+                    "Norbert Siggelkow",
+                    "Ricardo Enrique Oliva Morales",
+                    "Gladys Marizabel Morales Alvizurez",
+                    "Jaquelyn Vanesa Herrarte Donis",
+                    "Gladis Yomara Chamale Chocon",
+                    "Edwin Alexander Borrayo Marroquin",
+                    "Andrea Jo Ruiz",
+                    "Jose Alfredo Recinos Hernandez",
+                    "Carlos Benjamin Sanchez Gallo",
+                    "Oscar Rene Corado Perdomo",
+                    "Elio Ivan Cardona Yuman",
+                    "Jairo Cruz Montufar",
+                    "Alex Ubilson Reyes García",
+                    "Jonathan Josué Arturo Hernandez Lorenzo",
+                    "Samuel Alejandro Morales Recinos",
+                    "Javier Enrique Ramírez Gómez",
+                    "Rudy Antonio Roman Cermeño",
+                    "Wilmer Alexander Morales Recinos",
+                    "Harwin Hassiel Corado Rodriguez",
+                    "Josue Manuel Ispanel Ramirez",
+                    "Silvia Patricia Pineda Gomez"
+                ]
+            },
+            ventanas: {
+                name: "Ventanas Europeas",
+                shortName: "Ventanas Europeas",
+                logoWidth: "275px",
+                logoSvg: `
+                    <svg viewBox="0 0 420 218" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ventanas Europeas">
+                        <!-- Isotipo VE isométrico (estructura original sin fondo) -->
+                        <g transform="translate(210, 78) scale(0.96)">
+                            <path d="M-85 -16 L0 -68 L22 -55 L-32 -22 L-16 -12 L38 -45 L60 -32 L6 1 L22 11 L76 -22 L98 -9 L13 43 L-85 -16 Z" fill="#CBD5E1"/>
+                            <path d="M-85 18 L-63 5 L13 51 L68 18 L90 31 L13 77 L-85 18 Z" fill="#FFFFFF"/>
+                        </g>
+                        <line x1="20" y1="164" x2="400" y2="164" stroke="#94A3B8" stroke-width="1.2"/>
+                        <text x="210" y="198" text-anchor="middle" font-family="'Segoe UI', 'Arial Narrow', Arial, sans-serif" font-weight="700" font-size="28" letter-spacing="3" fill="#FFFFFF">VENTANAS EUROPEAS</text>
+                    </svg>`,
+                participants: [
+                    "Esvin Arnoldo Larios Soto",
+                    "Carlos Francisco Arrecis Chavez",
+                    "Daniel Orlando Gabriel Cal",
+                    "Edgar Giovanni Robles García",
+                    "Ruben Arnoldo Arriaga Guzman",
+                    "Maylon Anael Olivarez Montezuma",
+                    "Carlos Alexis Rodriguez Salay",
+                    "Jordy Roberto Velásquez Oscal",
+                    "Stefany Alely Velásquez Oscal",
+                    "Fredy Samuel Hernandez Piril",
+                    "Pedro Lopez Urizar",
+                    "Joel Estuardo Osoy Estupe",
+                    "Julio Cesar Monterroso Estrada",
+                    "Flavio Castillo Cifuentes",
+                    "Elvis Arón Pío Salvador",
+                    "Antoni Ezequiel Juárez Yansi",
+                    "Randi Genderson Pío Salvador",
+                    "José Alfredo Alvizures Alvizures",
+                    "Jorge Rodrigo Chinchilla Hernández"
+                ]
+            },
+            vitro: {
+                name: "Vitro Films",
+                shortName: "Vitro Films",
+                logoWidth: "225px",
+                logoSvg: `
+                    <svg viewBox="0 0 320 242" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vitro Films">
+                        <!-- Cuadro de película desprendiéndose (estructura original sin fondo) -->
+                        <g transform="translate(92, 12)">
+                            <rect x="0" y="0" width="136" height="122" fill="#2A7A8C"/>
+                            <rect x="10" y="10" width="116" height="102" fill="#0E2C36"/>
+                            <path d="M18 16 H118 V106 H82 C52 106 18 76 18 42 Z" fill="#D5E0DB"/>
+                            <path d="M18 42 C24 72 44 82 62 78 C58 92 70 104 82 106 C48 106 20 82 18 42 Z" fill="#D5E0DB" stroke="#0E2C36" stroke-width="3.5" stroke-linejoin="round"/>
+                        </g>
+                        <text x="160" y="186" text-anchor="middle" font-family="Segoe UI, Arial Narrow, Arial, sans-serif" font-weight="800" font-size="54" letter-spacing="1" fill="#FFFFFF">VITRO</text>
+                        <text x="160" y="224" text-anchor="middle" font-family="Georgia, 'Brush Script MT', cursive" font-style="italic" font-weight="700" font-size="40" fill="#E2E8F0">films</text>
+                    </svg>`,
+                participants: [
+                    "SAÚL DE LEÓN LEONARDO",
+                    "ADNER DAVID MEJIA",
+                    "KATHERINNE DAYANE LEMUS FRANCO",
+                    "ELDER ANCELMO CHAPAS LOPEZ",
+                    "KIMBERLY EUNICE SANCHEZ GODOY",
+                    "EDUARDO STEVEN MATA MEJÍA",
+                    "WILSON HUMBERTO DE PAZ SAMAYOA",
+                    "CATERINE JULISA SECAIDA MUÑOZ",
+                    "GUISELL IVANNA MORALES MATA",
+                    "JUAN PABLO ALVAREZ PEREZ",
+                    "HANS CHRISTIAN SCHNOOR MONZÓN",
+                    "KATHERINE ANDREA FLORES BOCHE"
+                ]
+            },
+            rollo: {
+                name: "El Rollo",
+                shortName: "El Rollo",
+                logoWidth: "285px",
+                logoSvg: `
+                    <svg viewBox="16 20 428 136" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="El Rollo">
+                        <!-- Texto "el roll" + espiral (estructura original sin fondo) -->
+                        <text x="28" y="124" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="112" letter-spacing="1" fill="#00B800" stroke="#FFFFFF" stroke-width="8" paint-order="stroke fill">el roll</text>
+                        <g transform="translate(322, 34)">
+                            <path d="M52 88 C22 88 4 68 4 46 C4 20 24 4 50 4 C76 4 94 22 94 46 C94 64 80 78 62 78 C46 78 36 66 36 52 C36 38 46 30 58 30 C68 30 74 36 74 46 C74 54 68 58 60 58" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+                            <line x1="50" y1="88" x2="112" y2="88" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+                            <path d="M52 88 C22 88 4 68 4 46 C4 20 24 4 50 4 C76 4 94 22 94 46 C94 64 80 78 62 78 C46 78 36 66 36 52 C36 38 46 30 58 30 C68 30 74 36 74 46 C74 54 68 58 60 58" fill="none" stroke="#00B800" stroke-width="7" stroke-linecap="round"/>
+                            <line x1="50" y1="88" x2="112" y2="88" stroke="#00B800" stroke-width="7" stroke-linecap="round"/>
+                        </g>
+                    </svg>`,
+                participants: [
+                    "Omar González",
+                    "Gilda Arizandieta",
+                    "César Mejía",
+                    "Sergio Sánchez",
+                    "Saúl Velásquez",
+                    "Randy Cáceres",
+                    "Noe Rodríguez",
+                    "Mabelyn Espinoza",
+                    "Jose Santay"
+                ]
+            },
+            klima: {
+                name: "KLIMA",
+                shortName: "KLIMA",
+                logoWidth: "285px",
+                logoSvg: `
+                    <svg viewBox="16 24 428 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KLIMA">
+                        <!-- Rombo rojo de 4 escuadras (estructura original sin fondo) -->
+                        <g transform="translate(22, 34)" fill="#EF4444">
+                            <polygon points="50,0 44,12 18,38 4,38"/>
+                            <polygon points="56,0 102,38 88,38 62,12"/>
+                            <polygon points="4,46 18,46 44,72 50,84"/>
+                            <polygon points="102,46 56,84 62,72 88,46"/>
+                        </g>
+                        <text x="146" y="106" font-family="Segoe UI, Arial, sans-serif" font-weight="300" font-size="88" letter-spacing="6" fill="#FFFFFF">KLIMA</text>
+                        <text x="288" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="14" letter-spacing="1.8" fill="#E2E8F0">Diseño • Integración • Confort</text>
+                    </svg>`,
+                participants: [
+                    "Alfredo Isidro Chacon Tocal",
+                    "Alfredo Mateo Franco",
+                    "Carlos Alberto De León Mayorga",
+                    "Greiblin Argelia Rodríguez Salay"
+                ]
+            }
+        };
+
+        /* ==========================================================================
            2. ESTADO POR PERFIL (INDEPENDIENTE PARA MANAGER1 Y MANAGER2)
            ========================================================================== */
         let currentUser = null;
         let externalWin = null;
+        let saveTimer = null;
+        let syncRafId = null;
 
-        function createDefaultProfile() {
+        function createBrandState(brandKey) {
+            const b = BRANDS[brandKey] || BRANDS.fpc;
             return {
+                originalList: [...b.participants],
+                participants: b.participants.map((name, i) => ({ id: i + 1, name, active: true })),
+                winners: []
+            };
+        }
+
+        function createDefaultProfile(username = 'manager1') {
+            const base = {
+                activeBrandKey: 'fpc',
+                brandData: {},
                 originalList: [...INITIAL_PARTICIPANTS],
                 participants: INITIAL_PARTICIPANTS.map((name, i) => ({ id: i + 1, name, active: true })),
                 winners: [],
@@ -1546,10 +1811,16 @@
                 customLogoImageId: null,
                 extraLogoImageIds: []
             };
+            if (username === 'manager2') {
+                BRAND_ORDER.forEach(k => {
+                    base.brandData[k] = createBrandState(k);
+                });
+            }
+            return base;
         }
 
         let state = {
-            ...createDefaultProfile(),
+            ...createDefaultProfile('manager1'),
             isSpinning: false,
             currentRotation: 0,
             displaySegments: [],
@@ -1560,10 +1831,24 @@
             return `fpc_convivio_${username}`;
         }
 
-        function saveUserProfile() {
+        function syncCurrentBrandIntoMap() {
+            if (currentUser !== 'manager2') return;
+            if (!state.brandData || typeof state.brandData !== 'object') state.brandData = {};
+            const key = BRANDS[state.activeBrandKey] ? state.activeBrandKey : 'fpc';
+            state.brandData[key] = {
+                originalList: state.originalList,
+                participants: state.participants,
+                winners: state.winners
+            };
+        }
+
+        function persistProfileNow() {
             if (!currentUser) return;
+            syncCurrentBrandIntoMap();
             try {
                 const payload = {
+                    activeBrandKey: state.activeBrandKey,
+                    brandData: state.brandData,
                     originalList: state.originalList,
                     participants: state.participants,
                     winners: state.winners,
@@ -1585,11 +1870,27 @@
             } catch (e) {
                 showToast("⚠️ Espacio lleno en navegador. Elimina alguna imagen si es necesario.");
             }
+        }
+
+        function saveUserProfile(immediate = false) {
+            if (!currentUser) return;
+            syncCurrentBrandIntoMap();
+            if (immediate) {
+                clearTimeout(saveTimer);
+                saveTimer = null;
+                persistProfileNow();
+            } else {
+                clearTimeout(saveTimer);
+                saveTimer = setTimeout(() => {
+                    saveTimer = null;
+                    persistProfileNow();
+                }, 260);
+            }
             syncExternalWindow();
         }
 
         function loadUserProfile(username) {
-            const def = createDefaultProfile();
+            const def = createDefaultProfile(username);
             try {
                 const raw = localStorage.getItem(getProfileStorageKey(username));
                 if (raw) {
@@ -1599,6 +1900,28 @@
             } catch (e) {}
             def.wheelSizePx = Math.max(360, Math.min(860, parseInt(def.wheelSizePx, 10) || 500));
             if (!Array.isArray(def.extraLogoImageIds)) def.extraLogoImageIds = [];
+            if (username === 'manager2') {
+                if (!def.brandData || typeof def.brandData !== 'object') def.brandData = {};
+                if (!BRANDS[def.activeBrandKey]) def.activeBrandKey = 'fpc';
+                // Asegurar que existan todas las marcas sin perder participantes ya guardados
+                BRAND_ORDER.forEach(k => {
+                    if (!def.brandData[k] || !Array.isArray(def.brandData[k].participants)) {
+                        if (k === def.activeBrandKey && Array.isArray(def.participants) && def.participants.length) {
+                            def.brandData[k] = {
+                                originalList: Array.isArray(def.originalList) ? def.originalList : [...BRANDS[k].participants],
+                                participants: def.participants,
+                                winners: Array.isArray(def.winners) ? def.winners : []
+                            };
+                        } else {
+                            def.brandData[k] = createBrandState(k);
+                        }
+                    }
+                });
+                const cur = def.brandData[def.activeBrandKey];
+                def.originalList = cur.originalList;
+                def.participants = cur.participants;
+                def.winners = cur.winners;
+            }
             state = {
                 ...def,
                 isSpinning: false,
@@ -1606,6 +1929,58 @@
                 displaySegments: [],
                 pendingWinner: null
             };
+        }
+
+        function selectBrand(brandKey, showNotice = true) {
+            if (currentUser !== 'manager2' || !BRANDS[brandKey]) return;
+            if (state.isSpinning) {
+                showToast("Espera a que la ruleta termine de girar.");
+                return;
+            }
+            // Si había un ganador pendiente de confirmar, aplicar su auto-exclusión antes de cambiar de marca
+            if (state.pendingWinner || winnerModal.classList.contains('open')) {
+                continueAfterWinner();
+            }
+            syncCurrentBrandIntoMap();
+            state.activeBrandKey = brandKey;
+            if (!state.brandData[brandKey]) {
+                state.brandData[brandKey] = createBrandState(brandKey);
+            }
+            const next = state.brandData[brandKey];
+            state.originalList = next.originalList;
+            state.participants = next.participants;
+            state.winners = next.winners;
+            // Al cambiar de marca, mostrar el logo vectorial sin fondo de la marca elegida
+            state.customLogoImageId = null;
+
+            applyVisualMedia();
+            rebuildDisplaySegments();
+            rebuildWheelCache();
+            drawWheel();
+            renderSettingsUI(true);
+            saveUserProfile(true);
+            if (showNotice) {
+                const act = getActiveParticipants().length;
+                showToast(`🏢 Marca activa: ${BRANDS[brandKey].name} (${act}/${state.participants.length} activos)`);
+            }
+        }
+
+        function stepBrand(delta) {
+            if (currentUser !== 'manager2') return;
+            const idx = BRAND_ORDER.indexOf(state.activeBrandKey);
+            const nextIdx = (idx + delta + BRAND_ORDER.length) % BRAND_ORDER.length;
+            selectBrand(BRAND_ORDER[nextIdx], true);
+        }
+
+        function getBrandSummaries() {
+            syncCurrentBrandIntoMap();
+            return BRAND_ORDER.map(key => {
+                const b = BRANDS[key];
+                const data = (state.brandData && state.brandData[key]) ? state.brandData[key] : null;
+                const total = data ? data.participants.length : b.participants.length;
+                const active = data ? data.participants.filter(p => p.active).length : b.participants.length;
+                return { key, name: b.name, shortName: b.shortName, active, total };
+            });
         }
 
         /* ==========================================================================
@@ -1622,10 +1997,13 @@
 
             document.getElementById('activeUserBadge').textContent = username;
             const imgTabBtn = document.getElementById('imagesTabBtn');
+            const brandBox = document.getElementById('brandSwitcherBox');
             if (username === 'manager2') {
                 imgTabBtn.classList.remove('hidden');
+                if (brandBox) brandBox.style.display = 'block';
             } else {
                 imgTabBtn.classList.add('hidden');
+                if (brandBox) brandBox.style.display = 'none';
             }
 
             applyVisualMedia();
@@ -1634,11 +2012,12 @@
             startBannerRotation();
             rebuildDisplaySegments();
             applyWheelSize();
-            renderSettingsUI();
+            renderSettingsUI(true);
             showToast(`¡Bienvenido, ${username}! 🎄`);
         }
 
         function logout() {
+            if (currentUser) saveUserProfile(true);
             if (externalWin && !externalWin.closed) {
                 externalWin.close();
             }
@@ -1649,7 +2028,9 @@
             document.getElementById('appShell').classList.add('hidden');
             document.getElementById('cornerTools').classList.add('hidden');
             document.getElementById('customBgLayer').classList.remove('active');
-            document.getElementById('headerLogoSlot').innerHTML = FPC_LOGO_SVG;
+            const logoSlot = document.getElementById('headerLogoSlot');
+            logoSlot.style.width = '260px';
+            logoSlot.innerHTML = FPC_LOGO_SVG;
             const extraSlot = document.getElementById('extraLogosSlot');
             extraSlot.classList.remove('visible');
             extraSlot.innerHTML = '';
@@ -1926,6 +2307,7 @@
             const extraLogosSlot = document.getElementById('extraLogosSlot');
 
             if (currentUser !== 'manager2') {
+                headerLogoSlot.style.width = '260px';
                 headerLogoSlot.innerHTML = FPC_LOGO_SVG;
                 extraLogosSlot.classList.remove('visible');
                 extraLogosSlot.innerHTML = '';
@@ -1936,12 +2318,15 @@
                 return;
             }
 
-            // Logo principal (por defecto FPC, o imagen personalizada si se seleccionó)
+            // Logo principal (imagen personalizada si se eligió, o logo vectorial sin fondo de la marca activa)
             const mainLogoObj = state.images.find(i => i.id === state.customLogoImageId);
             if (mainLogoObj) {
+                headerLogoSlot.style.width = 'auto';
                 headerLogoSlot.innerHTML = `<img class="custom-main-logo" src="${mainLogoObj.dataUrl}" alt="${escapeHtml(mainLogoObj.name)}">`;
             } else {
-                headerLogoSlot.innerHTML = FPC_LOGO_SVG;
+                const activeBrand = BRANDS[state.activeBrandKey] || BRANDS.fpc;
+                headerLogoSlot.style.width = activeBrand.logoWidth || '260px';
+                headerLogoSlot.innerHTML = activeBrand.logoSvg;
             }
 
             // Logos adicionales junto al logo principal (ej. FPC + otro logo)
@@ -2056,12 +2441,22 @@
         }
 
         /* ==========================================================================
-           8. RULETA COLORIDA EN HD (CANVAS)
+           8. RULETA COLORIDA EN HD OPTIMIZADA (OFFSCREEN CACHE 60FPS FLUIDOS)
            ========================================================================== */
         const wheelCanvas = document.getElementById('wheelCanvas');
         const wheelCtx = wheelCanvas.getContext('2d');
         const wheelPointer = document.getElementById('wheelPointer');
+        const rimCacheCanvas = document.createElement('canvas');
+        const rimCacheCtx = rimCacheCanvas.getContext('2d');
+        const wheelCacheCanvas = document.createElement('canvas');
+        const wheelCacheCtx = wheelCacheCanvas.getContext('2d');
+        const LED_COUNT = 24;
+        const LED_COS = Array.from({ length: LED_COUNT }, (_, i) => Math.cos((i / LED_COUNT) * Math.PI * 2));
+        const LED_SIN = Array.from({ length: LED_COUNT }, (_, i) => Math.sin((i / LED_COUNT) * Math.PI * 2));
+        let cachedWheelSize = 0;
+        let cachedDpr = 1;
         let ledPhase = 0;
+        let lastLedBucket = -1;
 
         function getActiveParticipants() {
             return state.participants.filter(p => p.active);
@@ -2092,122 +2487,169 @@
             state.displaySegments = selected;
         }
 
-        function resizeWheelCanvas() {
-            const box = wheelCanvas.parentElement.getBoundingClientRect();
-            const size = Math.max(240, Math.floor(box.width));
-            const dpr = window.devicePixelRatio || 1;
-            wheelCanvas.width = size * dpr;
-            wheelCanvas.height = size * dpr;
-            wheelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            drawWheel();
-        }
+        function rebuildRimCache(size, dpr) {
+            rimCacheCanvas.width = size * dpr;
+            rimCacheCanvas.height = size * dpr;
+            rimCacheCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            rimCacheCtx.clearRect(0, 0, size, size);
 
-        function drawWheel() {
-            const dpr = window.devicePixelRatio || 1;
-            const size = wheelCanvas.width / dpr;
-            if (size <= 0) return;
             const cx = size / 2;
             const cy = size / 2;
-            const outerR = size / 2 - 6;
+            const outerR = size / 2 - 8;
             const rimW = Math.max(15, size * 0.042);
             const wheelR = outerR - rimW;
 
-            wheelCtx.clearRect(0, 0, size, size);
-
-            // Sombra exterior
-            wheelCtx.save();
-            wheelCtx.beginPath();
-            wheelCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
-            wheelCtx.shadowColor = "rgba(0, 0, 0, 0.55)";
-            wheelCtx.shadowBlur = 22;
-            wheelCtx.fillStyle = "#b45309";
-            wheelCtx.fill();
-            wheelCtx.restore();
+            // Sombra exterior pre-renderizada una sola vez
+            rimCacheCtx.save();
+            rimCacheCtx.beginPath();
+            rimCacheCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
+            rimCacheCtx.shadowColor = "rgba(0, 0, 0, 0.55)";
+            rimCacheCtx.shadowBlur = 16;
+            rimCacheCtx.fillStyle = "#b45309";
+            rimCacheCtx.fill();
+            rimCacheCtx.restore();
 
             // Aro dorado metálico
-            const rimGrad = wheelCtx.createLinearGradient(0, 0, size, size);
+            const rimGrad = rimCacheCtx.createLinearGradient(0, 0, size, size);
             rimGrad.addColorStop(0, "#fef08a");
             rimGrad.addColorStop(0.35, "#f59e0b");
             rimGrad.addColorStop(0.7, "#92400e");
             rimGrad.addColorStop(1, "#fde047");
 
-            wheelCtx.beginPath();
-            wheelCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
-            wheelCtx.fillStyle = rimGrad;
-            wheelCtx.fill();
+            rimCacheCtx.beginPath();
+            rimCacheCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
+            rimCacheCtx.fillStyle = rimGrad;
+            rimCacheCtx.fill();
 
-            wheelCtx.beginPath();
-            wheelCtx.arc(cx, cy, wheelR + 2, 0, Math.PI * 2);
-            wheelCtx.strokeStyle = "rgba(0,0,0,0.45)";
-            wheelCtx.lineWidth = 3;
-            wheelCtx.stroke();
+            rimCacheCtx.beginPath();
+            rimCacheCtx.arc(cx, cy, wheelR + 2, 0, Math.PI * 2);
+            rimCacheCtx.strokeStyle = "rgba(0,0,0,0.45)";
+            rimCacheCtx.lineWidth = 3;
+            rimCacheCtx.stroke();
+        }
 
-            // 24 foquitos LED
-            const numBulbs = 24;
-            const bulbR = wheelR + rimW / 2;
-            for (let i = 0; i < numBulbs; i++) {
-                const a = (i / numBulbs) * Math.PI * 2;
-                const bx = cx + Math.cos(a) * bulbR;
-                const by = cy + Math.sin(a) * bulbR;
-                const lit = (i + Math.floor(ledPhase)) % 2 === 0;
-                wheelCtx.beginPath();
-                wheelCtx.arc(bx, by, Math.max(3.2, rimW * 0.24), 0, Math.PI * 2);
-                wheelCtx.fillStyle = lit ? "#ffffff" : "#78350f";
-                wheelCtx.shadowColor = lit ? "#fef08a" : "transparent";
-                wheelCtx.shadowBlur = lit ? 8 : 0;
-                wheelCtx.fill();
-                wheelCtx.shadowBlur = 0;
-            }
+        function rebuildWheelCache() {
+            const size = cachedWheelSize;
+            const dpr = cachedDpr;
+            if (size <= 0) return;
 
-            // Segmentos
-            const segs = state.displaySegments;
+            wheelCacheCanvas.width = size * dpr;
+            wheelCacheCanvas.height = size * dpr;
+            wheelCacheCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            wheelCacheCtx.clearRect(0, 0, size, size);
+
+            const cx = size / 2;
+            const cy = size / 2;
+            const outerR = size / 2 - 8;
+            const rimW = Math.max(15, size * 0.042);
+            const wheelR = outerR - rimW;
+
+            const segs = state.displaySegments.length ? state.displaySegments : ["Sin participantes"];
             const count = segs.length;
             const arc = (Math.PI * 2) / count;
 
-            wheelCtx.save();
-            wheelCtx.translate(cx, cy);
-            wheelCtx.rotate(state.currentRotation);
+            wheelCacheCtx.save();
+            wheelCacheCtx.translate(cx, cy);
+
+            let fontSize = count <= 12 ? 15 : count <= 20 ? 12 : count <= 28 ? 10 : 9;
+            fontSize = Math.max(8, Math.round(fontSize * (size / 460)));
+            const fontSpec = `800 ${fontSize}px Segoe UI, Arial, sans-serif`;
+            const maxLen = count > 24 ? 18 : 22;
+            const strokeW = count > 24 ? 1.1 : 1.8;
 
             for (let i = 0; i < count; i++) {
                 const startA = i * arc;
                 const endA = startA + arc;
-                wheelCtx.beginPath();
-                wheelCtx.moveTo(0, 0);
-                wheelCtx.arc(0, 0, wheelR, startA, endA);
-                wheelCtx.closePath();
-                wheelCtx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
-                wheelCtx.fill();
+                wheelCacheCtx.beginPath();
+                wheelCacheCtx.moveTo(0, 0);
+                wheelCacheCtx.arc(0, 0, wheelR, startA, endA);
+                wheelCacheCtx.closePath();
+                wheelCacheCtx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+                wheelCacheCtx.fill();
 
-                wheelCtx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-                wheelCtx.lineWidth = count > 24 ? 1.1 : 1.8;
-                wheelCtx.stroke();
+                wheelCacheCtx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+                wheelCacheCtx.lineWidth = strokeW;
+                wheelCacheCtx.stroke();
 
-                wheelCtx.save();
-                wheelCtx.rotate(startA + arc / 2);
-                wheelCtx.textAlign = "right";
-                wheelCtx.textBaseline = "middle";
-                wheelCtx.fillStyle = "#ffffff";
-                wheelCtx.shadowColor = "rgba(0,0,0,0.72)";
-                wheelCtx.shadowBlur = 3;
-
-                let fontSize = count <= 12 ? 15 : count <= 20 ? 12 : count <= 28 ? 10 : 9;
-                fontSize = Math.max(8, Math.round(fontSize * (size / 460)));
-                wheelCtx.font = `800 ${fontSize}px Segoe UI, Arial, sans-serif`;
+                wheelCacheCtx.save();
+                wheelCacheCtx.rotate(startA + arc / 2);
+                wheelCacheCtx.textAlign = "right";
+                wheelCacheCtx.textBaseline = "middle";
+                wheelCacheCtx.font = fontSpec;
 
                 let label = segs[i];
-                const maxLen = count > 24 ? 18 : 22;
                 if (label.length > maxLen) label = label.slice(0, maxLen - 1) + "…";
-                wheelCtx.fillText(label, wheelR - 12, 0);
-                wheelCtx.restore();
+                // Sombra de texto liviana (pre-renderizada una vez)
+                wheelCacheCtx.fillStyle = "rgba(0,0,0,0.55)";
+                wheelCacheCtx.fillText(label, wheelR - 11, 1);
+                wheelCacheCtx.fillStyle = "#ffffff";
+                wheelCacheCtx.fillText(label, wheelR - 12, 0);
+                wheelCacheCtx.restore();
 
                 const px = Math.cos(startA) * (wheelR - 3);
                 const py = Math.sin(startA) * (wheelR - 3);
+                wheelCacheCtx.beginPath();
+                wheelCacheCtx.arc(px, py, 2.5, 0, Math.PI * 2);
+                wheelCacheCtx.fillStyle = "#fef08a";
+                wheelCacheCtx.fill();
+            }
+
+            wheelCacheCtx.restore();
+        }
+
+        function resizeWheelCanvas() {
+            const box = wheelCanvas.parentElement.getBoundingClientRect();
+            const size = Math.max(240, Math.floor(box.width));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            cachedWheelSize = size;
+            cachedDpr = dpr;
+            wheelCanvas.width = size * dpr;
+            wheelCanvas.height = size * dpr;
+            wheelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            rebuildRimCache(size, dpr);
+            rebuildWheelCache();
+            drawWheel();
+        }
+
+        function drawWheel() {
+            const size = cachedWheelSize;
+            if (size <= 0) return;
+            const cx = size / 2;
+            const cy = size / 2;
+            const outerR = size / 2 - 8;
+            const rimW = Math.max(15, size * 0.042);
+            const wheelR = outerR - rimW;
+
+            wheelCtx.clearRect(0, 0, size, size);
+
+            // 1. Aro dorado pre-renderizado (1 llamada GPU)
+            wheelCtx.drawImage(rimCacheCanvas, 0, 0, size, size);
+
+            // 2. 24 foquitos LED sin shadowBlur (halo liviano ultra fluido)
+            const bulbR = wheelR + rimW / 2;
+            const dotR = Math.max(3.2, rimW * 0.24);
+            const phaseInt = Math.floor(ledPhase);
+            for (let i = 0; i < LED_COUNT; i++) {
+                const bx = cx + LED_COS[i] * bulbR;
+                const by = cy + LED_SIN[i] * bulbR;
+                const lit = (i + phaseInt) % 2 === 0;
+                if (lit) {
+                    wheelCtx.beginPath();
+                    wheelCtx.arc(bx, by, dotR * 1.75, 0, Math.PI * 2);
+                    wheelCtx.fillStyle = "rgba(254, 240, 138, 0.36)";
+                    wheelCtx.fill();
+                }
                 wheelCtx.beginPath();
-                wheelCtx.arc(px, py, 2.5, 0, Math.PI * 2);
-                wheelCtx.fillStyle = "#fef08a";
+                wheelCtx.arc(bx, by, dotR, 0, Math.PI * 2);
+                wheelCtx.fillStyle = lit ? "#ffffff" : "#78350f";
                 wheelCtx.fill();
             }
 
+            // 3. Disco de segmentos pre-renderizado rotado en GPU (1 llamada)
+            wheelCtx.save();
+            wheelCtx.translate(cx, cy);
+            wheelCtx.rotate(state.currentRotation);
+            wheelCtx.drawImage(wheelCacheCanvas, -cx, -cy, size, size);
             wheelCtx.restore();
         }
 
@@ -2219,8 +2661,14 @@
         }
 
         function animateLEDs() {
-            ledPhase += state.isSpinning ? 0.36 : 0.045;
-            if (!state.isSpinning && currentUser) drawWheel();
+            if (!document.hidden && currentUser) {
+                ledPhase += state.isSpinning ? 0.34 : 0.045;
+                const bucket = Math.floor(ledPhase);
+                if (!state.isSpinning && bucket !== lastLedBucket) {
+                    lastLedBucket = bucket;
+                    drawWheel();
+                }
+            }
             requestAnimationFrame(animateLEDs);
         }
 
@@ -2236,6 +2684,10 @@
 
         function spinWheel() {
             if (!currentUser || state.isSpinning) return;
+            // Si el modal de ganador sigue abierto con un ganador pendiente, aplicar auto-exclusión antes de girar
+            if (state.pendingWinner || winnerModal.classList.contains('open')) {
+                continueAfterWinner();
+            }
             const active = getActiveParticipants();
             if (active.length === 0) {
                 showToast("No quedan participantes activos. Restaura la lista en Ajustes.");
@@ -2259,6 +2711,8 @@
                 targetSegIdx = secureRandomInt(32);
                 rebuildDisplaySegments(winnerObj, targetSegIdx);
             }
+            // Pre-renderizar los gajos una sola vez antes de animar el giro
+            rebuildWheelCache();
 
             const count = state.displaySegments.length;
             const arc = (Math.PI * 2) / count;
@@ -2317,7 +2771,7 @@
                 prize: state.currentPrize.trim(),
                 time: timeStr
             });
-            saveUserProfile();
+            saveUserProfile(true);
             renderSettingsUI();
             openWinnerModal(winnerObj);
             syncExternalWindow();
@@ -2352,16 +2806,18 @@
         }
 
         function continueAfterWinner() {
-            if (!winnerModal.classList.contains('open')) return;
+            if (!winnerModal.classList.contains('open') && !state.pendingWinner) return;
             if (state.autoExclude && state.pendingWinner) {
-                state.pendingWinner.active = false;
+                const target = state.participants.find(p => p.id === state.pendingWinner.id) || state.pendingWinner;
+                target.active = false;
                 rebuildDisplaySegments();
+                rebuildWheelCache();
                 drawWheel();
-                renderSettingsUI();
             }
             state.pendingWinner = null;
             winnerModal.classList.remove('open');
-            saveUserProfile();
+            renderSettingsUI();
+            saveUserProfile(true);
         }
 
         document.getElementById('modalContinueBtn').addEventListener('click', continueAfterWinner);
@@ -2451,9 +2907,10 @@
             if (state.isSpinning) return;
             state.participants = state.originalList.map((name, i) => ({ id: i + 1, name, active: true }));
             rebuildDisplaySegments();
+            rebuildWheelCache();
             drawWheel();
             renderSettingsUI();
-            saveUserProfile();
+            saveUserProfile(true);
             showToast(`¡${state.originalList.length} participantes restaurados!`);
         }
 
@@ -2467,9 +2924,10 @@
             state.originalList = [...lines];
             state.participants = lines.map((name, i) => ({ id: i + 1, name, active: true }));
             rebuildDisplaySegments();
+            rebuildWheelCache();
             drawWheel();
             renderSettingsUI();
-            saveUserProfile();
+            saveUserProfile(true);
             showToast(`Lista guardada (${lines.length} participantes).`);
         }
 
@@ -2478,9 +2936,10 @@
             if (p) {
                 p.active = true;
                 rebuildDisplaySegments();
+                rebuildWheelCache();
                 drawWheel();
                 renderSettingsUI();
-                saveUserProfile();
+                saveUserProfile(true);
             }
         }
 
@@ -2544,6 +3003,8 @@
 
         document.getElementById('soundToggleBtn').addEventListener('click', toggleSound);
         document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+        document.getElementById('prevBrandBtn').addEventListener('click', () => stepBrand(-1));
+        document.getElementById('nextBrandBtn').addEventListener('click', () => stepBrand(1));
         document.getElementById('wheelSizeSlider').addEventListener('input', e => setWheelSize(e.target.value));
         document.getElementById('wheelSizeMinus').addEventListener('click', () => setWheelSize(state.wheelSizePx - 25));
         document.getElementById('wheelSizePlus').addEventListener('click', () => setWheelSize(state.wheelSizePx + 25));
@@ -2582,7 +3043,9 @@
             saveFpcValues(vals);
         });
 
-        function renderSettingsUI() {
+        let lastRenderedGallerySig = '';
+
+        function renderSettingsUI(forceGallery = false) {
             document.getElementById('soundEmoji').textContent = state.soundEnabled ? '🔊' : '🔇';
             document.getElementById('soundLabel').textContent = state.soundEnabled ? 'Sonido: Activado' : 'Sonido: Silenciado';
             const wheelPct = Math.round(((state.wheelSizePx || 500) / 470) * 100);
@@ -2594,6 +3057,25 @@
             document.getElementById('msgDurLabel').textContent = `${state.bannerIntervalSec} seg`;
             document.getElementById('autoExcludeToggle').checked = state.autoExclude;
             document.getElementById('stageGalleryToggle').checked = state.showStageGallery;
+
+            // Selector de marcas (manager2)
+            if (currentUser === 'manager2') {
+                const activeBrand = BRANDS[state.activeBrandKey] || BRANDS.fpc;
+                const nameBadge = document.getElementById('activeBrandNameBadge');
+                if (nameBadge) nameBadge.textContent = activeBrand.name;
+                const pillsBox = document.getElementById('brandPillsContainer');
+                if (pillsBox) {
+                    pillsBox.innerHTML = '';
+                    getBrandSummaries().forEach(b => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'brand-pill-btn' + (b.key === state.activeBrandKey ? ' active' : '');
+                        btn.innerHTML = `<span>${escapeHtml(b.shortName)}</span><span class="brand-pill-count">${b.active}/${b.total}</span>`;
+                        btn.onclick = () => selectBrand(b.key, true);
+                        pillsBox.appendChild(btn);
+                    });
+                }
+            }
 
             const activeCount = getActiveParticipants().length;
             const totalCount = state.participants.length;
@@ -2650,84 +3132,95 @@
                 });
             }
 
-            // Galería de imágenes (manager2)
+            // Galería de imágenes (manager2) - solo reconstruir el DOM si cambiaron imágenes o roles
             const imgGrid = document.getElementById('imagesGalleryGrid');
             const resetBar = document.getElementById('mediaResetBar');
             if (currentUser === 'manager2') {
-                if (resetBar) {
-                    resetBar.innerHTML = '';
-                    if (state.customLogoImageId) {
-                        const bResetLogo = document.createElement('button');
-                        bResetLogo.type = 'button';
-                        bResetLogo.className = 'media-reset-btn';
-                        bResetLogo.textContent = '↩️ Restaurar Logo FPC principal';
-                        bResetLogo.onclick = () => setImageRole(null, 'resetLogoMain');
-                        resetBar.appendChild(bResetLogo);
+                const extraIds = Array.isArray(state.extraLogoImageIds) ? state.extraLogoImageIds : [];
+                const gallerySig = [
+                    state.images.map(i => i.id).join(','),
+                    state.customLogoImageId || '',
+                    extraIds.join(','),
+                    state.customBgImageId || '',
+                    state.prizeImageId || ''
+                ].join('|');
+
+                if (forceGallery || gallerySig !== lastRenderedGallerySig) {
+                    lastRenderedGallerySig = gallerySig;
+                    if (resetBar) {
+                        resetBar.innerHTML = '';
+                        if (state.customLogoImageId) {
+                            const bResetLogo = document.createElement('button');
+                            bResetLogo.type = 'button';
+                            bResetLogo.className = 'media-reset-btn';
+                            bResetLogo.textContent = '↩️ Restaurar Logo de Marca';
+                            bResetLogo.onclick = () => setImageRole(null, 'resetLogoMain');
+                            resetBar.appendChild(bResetLogo);
+                        }
+                        if (extraIds.length > 0) {
+                            const bClearExtras = document.createElement('button');
+                            bClearExtras.type = 'button';
+                            bClearExtras.className = 'media-reset-btn';
+                            bClearExtras.textContent = `✖️ Quitar logos adicionales (${extraIds.length})`;
+                            bClearExtras.onclick = () => setImageRole(null, 'clearExtraLogos');
+                            resetBar.appendChild(bClearExtras);
+                        }
+                        if (state.customBgImageId) {
+                            const bResetBg = document.createElement('button');
+                            bResetBg.type = 'button';
+                            bResetBg.className = 'media-reset-btn';
+                            bResetBg.textContent = '↩️ Restaurar fondo navideño';
+                            bResetBg.onclick = () => setImageRole(null, 'resetBg');
+                            resetBar.appendChild(bResetBg);
+                        }
                     }
-                    if (Array.isArray(state.extraLogoImageIds) && state.extraLogoImageIds.length > 0) {
-                        const bClearExtras = document.createElement('button');
-                        bClearExtras.type = 'button';
-                        bClearExtras.className = 'media-reset-btn';
-                        bClearExtras.textContent = `✖️ Quitar logos adicionales (${state.extraLogoImageIds.length})`;
-                        bClearExtras.onclick = () => setImageRole(null, 'clearExtraLogos');
-                        resetBar.appendChild(bClearExtras);
+
+                    if (!state.images.length) {
+                        imgGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:rgba(255,255,255,0.45);font-size:12px;padding:14px;">Aún no has subido imágenes.</div>`;
+                    } else {
+                        imgGrid.innerHTML = '';
+                        state.images.forEach(img => {
+                            const card = document.createElement('div');
+                            card.className = 'img-card';
+                            card.innerHTML = `<img src="${img.dataUrl}" alt="${escapeHtml(img.name)}">`;
+                            const acts = document.createElement('div');
+                            acts.className = 'img-card-actions';
+
+                            const bLogoMain = document.createElement('button');
+                            bLogoMain.className = 'img-tag-btn' + (state.customLogoImageId === img.id ? ' active' : '');
+                            bLogoMain.textContent = state.customLogoImageId === img.id ? '✓ Logo Principal' : '🏷️ Logo Principal';
+                            bLogoMain.onclick = () => setImageRole(img.id, 'logoMain');
+
+                            const isExtra = extraIds.includes(img.id);
+                            const bLogoExtra = document.createElement('button');
+                            bLogoExtra.className = 'img-tag-btn' + (isExtra ? ' active' : '');
+                            bLogoExtra.textContent = isExtra ? '✓ Logo Adicional' : '➕ Agregar junto al Logo';
+                            bLogoExtra.onclick = () => setImageRole(img.id, 'logoExtra');
+
+                            const bBg = document.createElement('button');
+                            bBg.className = 'img-tag-btn' + (state.customBgImageId === img.id ? ' active' : '');
+                            bBg.textContent = state.customBgImageId === img.id ? '✓ Fondo Activo' : '🌄 Usar como Fondo';
+                            bBg.onclick = () => setImageRole(img.id, 'bg');
+
+                            const bPrize = document.createElement('button');
+                            bPrize.className = 'img-tag-btn' + (state.prizeImageId === img.id ? ' active' : '');
+                            bPrize.textContent = state.prizeImageId === img.id ? '✓ Imagen de Premio' : '🎁 Usar como Premio';
+                            bPrize.onclick = () => setImageRole(img.id, 'prize');
+
+                            const bDel = document.createElement('button');
+                            bDel.className = 'img-tag-btn del';
+                            bDel.textContent = '🗑️ Eliminar';
+                            bDel.onclick = () => setImageRole(img.id, 'delete');
+
+                            acts.appendChild(bLogoMain);
+                            acts.appendChild(bLogoExtra);
+                            acts.appendChild(bBg);
+                            acts.appendChild(bPrize);
+                            acts.appendChild(bDel);
+                            card.appendChild(acts);
+                            imgGrid.appendChild(card);
+                        });
                     }
-                    if (state.customBgImageId) {
-                        const bResetBg = document.createElement('button');
-                        bResetBg.type = 'button';
-                        bResetBg.className = 'media-reset-btn';
-                        bResetBg.textContent = '↩️ Restaurar fondo navideño';
-                        bResetBg.onclick = () => setImageRole(null, 'resetBg');
-                        resetBar.appendChild(bResetBg);
-                    }
-                }
-
-                if (!state.images.length) {
-                    imgGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:rgba(255,255,255,0.45);font-size:12px;padding:14px;">Aún no has subido imágenes.</div>`;
-                } else {
-                    imgGrid.innerHTML = '';
-                    const extraIds = Array.isArray(state.extraLogoImageIds) ? state.extraLogoImageIds : [];
-                    state.images.forEach(img => {
-                        const card = document.createElement('div');
-                        card.className = 'img-card';
-                        card.innerHTML = `<img src="${img.dataUrl}" alt="${escapeHtml(img.name)}">`;
-                        const acts = document.createElement('div');
-                        acts.className = 'img-card-actions';
-
-                        const bLogoMain = document.createElement('button');
-                        bLogoMain.className = 'img-tag-btn' + (state.customLogoImageId === img.id ? ' active' : '');
-                        bLogoMain.textContent = state.customLogoImageId === img.id ? '✓ Logo Principal' : '🏷️ Logo Principal';
-                        bLogoMain.onclick = () => setImageRole(img.id, 'logoMain');
-
-                        const isExtra = extraIds.includes(img.id);
-                        const bLogoExtra = document.createElement('button');
-                        bLogoExtra.className = 'img-tag-btn' + (isExtra ? ' active' : '');
-                        bLogoExtra.textContent = isExtra ? '✓ Logo Adicional' : '➕ Agregar junto a FPC';
-                        bLogoExtra.onclick = () => setImageRole(img.id, 'logoExtra');
-
-                        const bBg = document.createElement('button');
-                        bBg.className = 'img-tag-btn' + (state.customBgImageId === img.id ? ' active' : '');
-                        bBg.textContent = state.customBgImageId === img.id ? '✓ Fondo Activo' : '🌄 Usar como Fondo';
-                        bBg.onclick = () => setImageRole(img.id, 'bg');
-
-                        const bPrize = document.createElement('button');
-                        bPrize.className = 'img-tag-btn' + (state.prizeImageId === img.id ? ' active' : '');
-                        bPrize.textContent = state.prizeImageId === img.id ? '✓ Imagen de Premio' : '🎁 Usar como Premio';
-                        bPrize.onclick = () => setImageRole(img.id, 'prize');
-
-                        const bDel = document.createElement('button');
-                        bDel.className = 'img-tag-btn del';
-                        bDel.textContent = '🗑️ Eliminar';
-                        bDel.onclick = () => setImageRole(img.id, 'delete');
-
-                        acts.appendChild(bLogoMain);
-                        acts.appendChild(bLogoExtra);
-                        acts.appendChild(bBg);
-                        acts.appendChild(bPrize);
-                        acts.appendChild(bDel);
-                        card.appendChild(acts);
-                        imgGrid.appendChild(card);
-                    });
                 }
             }
         }
@@ -2736,7 +3229,13 @@
            11. VENTANA EXTERNA DE CONTROL (MODO DOBLE PANTALLA SINCRONIZADO)
            ========================================================================== */
         window.FPC_API = {
-            getState: () => ({ ...state, currentUser, winnerModalOpen: winnerModal.classList.contains('open') }),
+            getState: () => ({
+                ...state,
+                currentUser,
+                winnerModalOpen: winnerModal.classList.contains('open'),
+                brandSummaries: currentUser === 'manager2' ? getBrandSummaries() : [],
+                activeBrandName: currentUser === 'manager2' ? (BRANDS[state.activeBrandKey] || BRANDS.fpc).name : 'FPC'
+            }),
             spinWheel,
             continueAfterWinner,
             toggleSound,
@@ -2746,6 +3245,8 @@
             setMsgDur,
             setAutoExclude,
             setPrize,
+            selectBrand,
+            stepBrand,
             restoreAllParticipants,
             applyParticipantsText,
             reincludeParticipant,
@@ -2763,9 +3264,14 @@
         };
 
         function syncExternalWindow() {
-            if (externalWin && !externalWin.closed && typeof externalWin.refreshFromMain === 'function') {
-                externalWin.refreshFromMain();
-            }
+            if (!externalWin || externalWin.closed || typeof externalWin.refreshFromMain !== 'function') return;
+            if (syncRafId) return;
+            syncRafId = requestAnimationFrame(() => {
+                syncRafId = null;
+                if (externalWin && !externalWin.closed && typeof externalWin.refreshFromMain === 'function') {
+                    externalWin.refreshFromMain();
+                }
+            });
         }
 
         function openExternalControlPanel() {
@@ -2813,6 +3319,16 @@
     .img-card img { width: 100%; height: 64px; object-fit: cover; border-radius: 6px; }
     .tag-btn { font-size: 10px; padding: 4px; border: none; border-radius: 6px; cursor: pointer; background: rgba(255,255,255,0.12); color: #fff; font-weight: 700; }
     .tag-btn.active { background: #facc15; color: #450a0a; }
+    .brand-card { background: linear-gradient(145deg, rgba(250,204,21,0.12), rgba(15,23,42,0.75)); border: 1px solid rgba(250,204,21,0.42); }
+    .brand-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .b-pill { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07); color: #e2e8f0; font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .b-pill:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .b-pill.active { background: linear-gradient(90deg, #fde047, #f59e0b); color: #450a0a; border-color: #fde047; font-weight: 900; }
+    .b-cnt { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,0.28); }
+    .b-pill.active .b-cnt { background: rgba(69,10,10,0.18); }
+    .step-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .step-brand { padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(250,204,21,0.45); background: rgba(250,204,21,0.15); color: #fef08a; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .step-brand:hover { background: rgba(250,204,21,0.28); }
 </style>
 </head>
 <body>
@@ -2830,6 +3346,18 @@
     <div class="remote-bar">
         <button id="extSpinBtn" class="btn btn-spin" onclick="api.spinWheel()">🎄 GIRAR RULETA</button>
         <button id="extContBtn" class="btn btn-cont" onclick="api.continueAfterWinner()">✅ CONTINUAR (Cerrar Ganador)</button>
+    </div>
+
+    <div id="extBrandsCard" class="card brand-card" style="display:none;">
+        <div class="row">
+            <span style="font-size:13px;font-weight:900;color:#fde047;">🏢 Marca en Pantalla</span>
+            <strong id="extActiveBrand" style="font-size:12px;color:#fff;">FPC</strong>
+        </div>
+        <div class="step-row">
+            <button class="step-brand" onclick="api.stepBrand(-1)">◀ Marca Anterior</button>
+            <button class="step-brand" onclick="api.stepBrand(1)">Siguiente Marca ▶</button>
+        </div>
+        <div id="extBrandPills" class="brand-pills"></div>
     </div>
 
     <div class="card">
@@ -2922,42 +3450,60 @@
         ).join('') : '<div style="font-size:11px;color:rgba(255,255,255,0.45);text-align:center;padding:8px;">Sin ganadores aún</div>';
 
         const imgCard = document.getElementById('extImagesCard');
+        const brandCard = document.getElementById('extBrandsCard');
         if (s.currentUser === 'manager2') {
+            brandCard.style.display = 'block';
+            document.getElementById('extActiveBrand').textContent = s.activeBrandName || 'FPC';
+            const bPills = document.getElementById('extBrandPills');
+            bPills.innerHTML = '';
+            (s.brandSummaries || []).forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = 'b-pill' + (b.key === s.activeBrandKey ? ' active' : '');
+                btn.innerHTML = '<span>' + b.shortName + '</span><span class="b-cnt">' + b.active + '/' + b.total + '</span>';
+                btn.onclick = () => api.selectBrand(b.key, true);
+                bPills.appendChild(btn);
+            });
+
             imgCard.style.display = 'block';
             document.getElementById('extGalToggle').checked = s.showStageGallery;
             const grid = document.getElementById('extImgGrid');
-            grid.innerHTML = '';
             const extraIds = Array.isArray(s.extraLogoImageIds) ? s.extraLogoImageIds : [];
-            s.images.forEach(img => {
-                const c = document.createElement('div');
-                c.className = 'img-card';
-                c.innerHTML = '<img src="' + img.dataUrl + '" style="object-fit:contain;background:rgba(255,255,255,0.06);">';
-                const bLogo = document.createElement('button');
-                bLogo.className = 'tag-btn' + (s.customLogoImageId === img.id ? ' active' : '');
-                bLogo.textContent = s.customLogoImageId === img.id ? '✓ Logo Princ.' : '🏷️ Logo Princ.';
-                bLogo.onclick = () => api.setImageRole(img.id, 'logoMain');
-                const isExt = extraIds.includes(img.id);
-                const bExtra = document.createElement('button');
-                bExtra.className = 'tag-btn' + (isExt ? ' active' : '');
-                bExtra.textContent = isExt ? '✓ Logo Extra' : '➕ Logo Extra';
-                bExtra.onclick = () => api.setImageRole(img.id, 'logoExtra');
-                const b2 = document.createElement('button');
-                b2.className = 'tag-btn' + (s.customBgImageId === img.id ? ' active' : '');
-                b2.textContent = s.customBgImageId === img.id ? '✓ Fondo' : '🌄 Fondo';
-                b2.onclick = () => api.setImageRole(img.id, 'bg');
-                const b1 = document.createElement('button');
-                b1.className = 'tag-btn' + (s.prizeImageId === img.id ? ' active' : '');
-                b1.textContent = s.prizeImageId === img.id ? '✓ Premio' : '🎁 Premio';
-                b1.onclick = () => api.setImageRole(img.id, 'prize');
-                const b3 = document.createElement('button');
-                b3.className = 'tag-btn';
-                b3.style.background = 'rgba(239,68,68,0.3)';
-                b3.textContent = '🗑️';
-                b3.onclick = () => api.setImageRole(img.id, 'delete');
-                c.appendChild(bLogo); c.appendChild(bExtra); c.appendChild(b2); c.appendChild(b1); c.appendChild(b3);
-                grid.appendChild(c);
-            });
+            const extSig = [s.images.map(i => i.id).join(','), s.customLogoImageId || '', extraIds.join(','), s.customBgImageId || '', s.prizeImageId || ''].join('|');
+            if (window._lastExtSig !== extSig) {
+                window._lastExtSig = extSig;
+                grid.innerHTML = '';
+                s.images.forEach(img => {
+                    const c = document.createElement('div');
+                    c.className = 'img-card';
+                    c.innerHTML = '<img src="' + img.dataUrl + '" style="object-fit:contain;background:rgba(255,255,255,0.06);">';
+                    const bLogo = document.createElement('button');
+                    bLogo.className = 'tag-btn' + (s.customLogoImageId === img.id ? ' active' : '');
+                    bLogo.textContent = s.customLogoImageId === img.id ? '✓ Logo Princ.' : '🏷️ Logo Princ.';
+                    bLogo.onclick = () => api.setImageRole(img.id, 'logoMain');
+                    const isExt = extraIds.includes(img.id);
+                    const bExtra = document.createElement('button');
+                    bExtra.className = 'tag-btn' + (isExt ? ' active' : '');
+                    bExtra.textContent = isExt ? '✓ Logo Extra' : '➕ Logo Extra';
+                    bExtra.onclick = () => api.setImageRole(img.id, 'logoExtra');
+                    const b2 = document.createElement('button');
+                    b2.className = 'tag-btn' + (s.customBgImageId === img.id ? ' active' : '');
+                    b2.textContent = s.customBgImageId === img.id ? '✓ Fondo' : '🌄 Fondo';
+                    b2.onclick = () => api.setImageRole(img.id, 'bg');
+                    const b1 = document.createElement('button');
+                    b1.className = 'tag-btn' + (s.prizeImageId === img.id ? ' active' : '');
+                    b1.textContent = s.prizeImageId === img.id ? '✓ Premio' : '🎁 Premio';
+                    b1.onclick = () => api.setImageRole(img.id, 'prize');
+                    const b3 = document.createElement('button');
+                    b3.className = 'tag-btn';
+                    b3.style.background = 'rgba(239,68,68,0.3)';
+                    b3.textContent = '🗑️';
+                    b3.onclick = () => api.setImageRole(img.id, 'delete');
+                    c.appendChild(bLogo); c.appendChild(bExtra); c.appendChild(b2); c.appendChild(b1); c.appendChild(b3);
+                    grid.appendChild(c);
+                });
+            }
         } else {
+            brandCard.style.display = 'none';
             imgCard.style.display = 'none';
         }
     }
@@ -3009,20 +3555,58 @@
         const snowCanvas = document.getElementById('snowCanvas');
         const snowCtx = snowCanvas.getContext('2d');
         let flakes = [];
+        let snowDotSprite = null;
+        let snowCrystalSprite = null;
+
+        function buildSnowSprites() {
+            // Sprite 1: copo suave con brillo pre-renderizado
+            snowDotSprite = document.createElement('canvas');
+            snowDotSprite.width = 24;
+            snowDotSprite.height = 24;
+            const dCtx = snowDotSprite.getContext('2d');
+            const g = dCtx.createRadialGradient(12, 12, 1, 12, 12, 11);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(0.55, 'rgba(255,255,255,0.85)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            dCtx.fillStyle = g;
+            dCtx.fillRect(0, 0, 24, 24);
+
+            // Sprite 2: cristal navideño de 6 puntas pre-renderizado
+            snowCrystalSprite = document.createElement('canvas');
+            snowCrystalSprite.width = 36;
+            snowCrystalSprite.height = 36;
+            const cCtx = snowCrystalSprite.getContext('2d');
+            cCtx.translate(18, 18);
+            cCtx.strokeStyle = '#ffffff';
+            cCtx.lineWidth = 2;
+            cCtx.lineCap = 'round';
+            const r = 13;
+            for (let i = 0; i < 3; i++) {
+                cCtx.beginPath();
+                cCtx.moveTo(-r, 0);
+                cCtx.lineTo(r, 0);
+                cCtx.moveTo(7, 0); cCtx.lineTo(10, -4);
+                cCtx.moveTo(7, 0); cCtx.lineTo(10, 4);
+                cCtx.moveTo(-7, 0); cCtx.lineTo(-10, -4);
+                cCtx.moveTo(-7, 0); cCtx.lineTo(-10, 4);
+                cCtx.stroke();
+                cCtx.rotate(Math.PI / 3);
+            }
+        }
 
         function createSnowFlake(randomY = true) {
             const isCrystal = Math.random() < 0.16;
-            const r = isCrystal ? (3.8 + Math.random() * 3.2) : (1.3 + Math.random() * 3.4);
+            const r = isCrystal ? (5.5 + Math.random() * 4.5) : (2.2 + Math.random() * 4.2);
             return {
                 x: Math.random() * snowCanvas.width,
-                y: randomY ? Math.random() * snowCanvas.height : (-12 - Math.random() * 40),
+                y: randomY ? Math.random() * snowCanvas.height : (-14 - Math.random() * 35),
                 r,
-                vy: (isCrystal ? 0.55 : 0.45) + Math.random() * 1.15,
-                vx: -0.28 + Math.random() * 0.56,
-                swayAmp: 0.28 + Math.random() * 0.65,
-                swaySpeed: 0.01 + Math.random() * 0.022,
+                vy: (isCrystal ? 0.52 : 0.45) + Math.random() * 1.1,
+                vx: -0.25 + Math.random() * 0.5,
+                swayAmp: 0.25 + Math.random() * 0.58,
+                swaySpeed: 0.01 + Math.random() * 0.02,
                 phase: Math.random() * Math.PI * 2,
-                a: (isCrystal ? 0.45 : 0.3) + Math.random() * 0.52,
+                a: (isCrystal ? 0.5 : 0.35) + Math.random() * 0.5,
                 crystal: isCrystal,
                 rot: Math.random() * Math.PI * 2,
                 vRot: -0.012 + Math.random() * 0.024
@@ -3030,63 +3614,46 @@
         }
 
         function initSnow() {
+            if (!snowDotSprite) buildSnowSprites();
             snowCanvas.width = window.innerWidth;
             snowCanvas.height = window.innerHeight;
-            const targetCount = Math.min(180, Math.max(115, Math.floor((snowCanvas.width * snowCanvas.height) / 11000)));
+            const targetCount = Math.min(165, Math.max(105, Math.floor((snowCanvas.width * snowCanvas.height) / 12000)));
             flakes = Array.from({ length: targetCount }, () => createSnowFlake(true));
         }
 
-        function drawCrystalFlake(x, y, r, rot, alpha) {
-            snowCtx.save();
-            snowCtx.translate(x, y);
-            snowCtx.rotate(rot);
-            snowCtx.strokeStyle = `rgba(255,255,255,${alpha})`;
-            snowCtx.lineWidth = Math.max(1, r * 0.22);
-            snowCtx.lineCap = 'round';
-            for (let i = 0; i < 3; i++) {
-                snowCtx.beginPath();
-                snowCtx.moveTo(-r, 0);
-                snowCtx.lineTo(r, 0);
-                // Pequeñas ramitas laterales del copo
-                const br = r * 0.52;
-                const bl = r * 0.32;
-                snowCtx.moveTo(br, 0);
-                snowCtx.lineTo(br + bl * 0.6, -bl);
-                snowCtx.moveTo(br, 0);
-                snowCtx.lineTo(br + bl * 0.6, bl);
-                snowCtx.moveTo(-br, 0);
-                snowCtx.lineTo(-br - bl * 0.6, -bl);
-                snowCtx.moveTo(-br, 0);
-                snowCtx.lineTo(-br - bl * 0.6, bl);
-                snowCtx.stroke();
-                snowCtx.rotate(Math.PI / 3);
-            }
-            snowCtx.restore();
-        }
-
         function animateSnow() {
-            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-            flakes.forEach(f => {
-                f.phase += f.swaySpeed;
-                f.y += f.vy;
-                f.x += f.vx + Math.sin(f.phase) * f.swayAmp;
-                if (f.y > snowCanvas.height + 12) {
-                    f.y = -10;
-                    f.x = Math.random() * snowCanvas.width;
-                }
-                if (f.x > snowCanvas.width + 10) f.x = -8;
-                if (f.x < -10) f.x = snowCanvas.width + 8;
+            if (!document.hidden) {
+                const w = snowCanvas.width;
+                const h = snowCanvas.height;
+                snowCtx.clearRect(0, 0, w, h);
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.phase += f.swaySpeed;
+                    f.y += f.vy;
+                    f.x += f.vx + Math.sin(f.phase) * f.swayAmp;
+                    if (f.y > h + 14) {
+                        f.y = -12;
+                        f.x = Math.random() * w;
+                    }
+                    if (f.x > w + 12) f.x = -10;
+                    else if (f.x < -12) f.x = w + 10;
 
-                if (f.crystal) {
-                    f.rot += f.vRot;
-                    drawCrystalFlake(f.x, f.y, f.r, f.rot, f.a);
-                } else {
-                    snowCtx.beginPath();
-                    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    snowCtx.fillStyle = `rgba(255,255,255,${f.a})`;
-                    snowCtx.fill();
+                    snowCtx.globalAlpha = f.a;
+                    if (f.crystal) {
+                        f.rot += f.vRot;
+                        const d = f.r * 2;
+                        snowCtx.save();
+                        snowCtx.translate(f.x, f.y);
+                        snowCtx.rotate(f.rot);
+                        snowCtx.drawImage(snowCrystalSprite, -f.r, -f.r, d, d);
+                        snowCtx.restore();
+                    } else {
+                        const d = f.r * 2;
+                        snowCtx.drawImage(snowDotSprite, f.x - f.r, f.y - f.r, d, d);
+                    }
                 }
-            });
+                snowCtx.globalAlpha = 1;
+            }
             requestAnimationFrame(animateSnow);
         }
 
@@ -3158,10 +3725,21 @@
             }
         });
 
+        let resizeTimer = null;
         window.addEventListener('resize', () => {
-            if (currentUser) resizeWheelCanvas();
-            initLights();
-            initSnow();
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (currentUser) resizeWheelCanvas();
+                initLights();
+                initSnow();
+            }, 90);
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (currentUser && saveTimer) {
+                clearTimeout(saveTimer);
+                persistProfileNow();
+            }
         });
 
         window.onload = function () {
